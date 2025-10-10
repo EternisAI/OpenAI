@@ -91,3 +91,8 @@ fastlane/test_output
 # https://github.com/johnno1962/injectionforxcode
 
 iOSInjectionProject/
+
+# Environment variables
+.env
+.env.*
+!.env.example
