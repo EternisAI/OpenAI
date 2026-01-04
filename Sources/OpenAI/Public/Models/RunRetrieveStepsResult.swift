@@ -1,6 +1,6 @@
 //
 //  RunRetrieveStepsResult.swift
-//  
+//
 //
 //  Created by Chris Dillard on 11/07/2023.
 //
@@ -8,7 +8,6 @@
 import Foundation
 
 public struct RunRetrieveStepsResult: Codable, Equatable, Sendable {
-    
     public struct StepDetailsTopLevel: Codable, Equatable, Sendable {
         public let id: String
         public let stepDetails: StepDetailsSecondLevel
@@ -19,7 +18,6 @@ public struct RunRetrieveStepsResult: Codable, Equatable, Sendable {
         }
 
         public struct StepDetailsSecondLevel: Codable, Equatable, Sendable {
-
             public let toolCalls: [ToolCall]?
 
             enum CodingKeys: String, CodingKey {
@@ -32,12 +30,12 @@ public struct RunRetrieveStepsResult: Codable, Equatable, Sendable {
                     case function
                     case fileSearch = "file_search"
                 }
-                
+
                 public let id: String
                 public let type: ToolType
                 public let codeInterpreter: CodeInterpreterCall?
                 public let function: FunctionCall?
-                
+
                 enum CodingKeys: String, CodingKey {
                     case id
                     case type
@@ -54,7 +52,7 @@ public struct RunRetrieveStepsResult: Codable, Equatable, Sendable {
                         public let logs: String?
                     }
                 }
-                
+
                 public struct FunctionCall: Codable, Equatable, Sendable {
                     public let name: String
                     public let arguments: String

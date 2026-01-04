@@ -15,30 +15,29 @@ struct APIKeyModalView: View {
     @Binding private var apiKey: String
     @State private var internalAPIKey: String
 
-    public init(
+    init(
         apiKey: Binding<String>,
         isMandatory: Bool = true
     ) {
-        self._apiKey = apiKey
-        self._internalAPIKey = State(initialValue: apiKey.wrappedValue)
+        _apiKey = apiKey
+        _internalAPIKey = State(initialValue: apiKey.wrappedValue)
         self.isMandatory = isMandatory
     }
 
     private var strokeColor: Color {
         #if os(iOS)
-        return Color(uiColor: UIColor.systemGray5)
+            return Color(uiColor: UIColor.systemGray5)
         #elseif os(macOS)
-        return Color(nsColor: NSColor.lightGray)
+            return Color(nsColor: NSColor.lightGray)
         #endif
     }
 
     var body: some View {
         NavigationView {
             VStack(alignment: .leading, spacing: 16) {
-
                 VStack(alignment: .leading, spacing: 8) {
                     Text(
-                    "You can find and configure your OpenAI API key at"
+                        "You can find and configure your OpenAI API key at"
                     )
                     .font(.caption)
 
@@ -76,10 +75,10 @@ struct APIKeyModalView: View {
                             apiKey = internalAPIKey
                             dismiss()
                         } label: {
-                          Text(
-                            "Continue"
-                          )
-                          .padding(8)
+                            Text(
+                                "Continue"
+                            )
+                            .padding(8)
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(internalAPIKey.isEmpty)

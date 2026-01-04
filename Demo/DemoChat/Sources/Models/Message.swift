@@ -5,9 +5,9 @@
 //  Created by Sihao Lu on 3/25/23.
 //
 
+import ExyteChat
 import Foundation
 import OpenAI
-import ExyteChat
 
 struct Message {
     struct Image: Codable, Hashable {
@@ -15,7 +15,7 @@ struct Message {
         let thumbnailURL: URL
         let data: Data
     }
-    
+
     var id: String
     var role: ChatQuery.ChatCompletionMessageParam.Role
     var content: String

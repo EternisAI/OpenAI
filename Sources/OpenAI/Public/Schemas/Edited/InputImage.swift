@@ -13,6 +13,7 @@ public struct InputImage: Codable, Hashable, Sendable {
     @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
         case inputImage = "input_image"
     }
+
     /// The type of the input item. Always `input_image`.
     public var _type: InputImage._TypePayload
     /// The URL of the image to be sent to the model. A fully qualified URL or
@@ -23,10 +24,11 @@ public struct InputImage: Codable, Hashable, Sendable {
     /// The detail level of the image to be sent to the model. One of `high`,
     /// `low`, or `auto`. Defaults to `auto`.
     @frozen public enum DetailPayload: String, Codable, Hashable, Sendable, CaseIterable {
-        case high = "high"
-        case low = "low"
-        case auto = "auto"
+        case high
+        case low
+        case auto
     }
+
     /// The detail level of the image to be sent to the model. One of `high`,
     /// `low`, or `auto`. Defaults to `auto`.
     public var detail: InputImage.DetailPayload
@@ -48,7 +50,7 @@ public struct InputImage: Codable, Hashable, Sendable {
         self.fileId = fileId
         self.detail = detail
     }
-    
+
     public init(imageData: Data, detail: DetailPayload) {
         self.init(
             _type: .inputImage,
@@ -56,7 +58,7 @@ public struct InputImage: Codable, Hashable, Sendable {
             detail: detail
         )
     }
-    
+
     public enum CodingKeys: String, CodingKey {
         case _type = "type"
         case imageUrl = "image_url"

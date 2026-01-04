@@ -1,26 +1,25 @@
 //
-//  Test.swift
+//  AsyncClientTests.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 27.06.2025.
 //
 
-import Testing
 import Foundation
 @testable import OpenAI
+import Testing
 
 struct AsyncClientTests {
-    
     private let configuration = OpenAI.Configuration(token: "")
     private let mockSession = URLSessionMock()
     private let mockMiddleware = MockMiddleware()
     private let client: AsyncClient
-    
+
     private let originalURL = URL(string: "original")!
     private let interceptedURL = URL(string: "intercepted")!
-    
+
     init() {
-        self.client = AsyncClient(
+        client = AsyncClient(
             configuration: configuration,
             session: mockSession,
             middlewares: [mockMiddleware],
@@ -35,7 +34,7 @@ struct AsyncClientTests {
         let _: ChatResult = try await client.performRequest(request: JSONRequest<ChatResult>(url: originalURL))
         #expect(mockSession.dataAsyncCalls[0].request.url == interceptedURL)
     }
-    
+
     @Test func interceptSpeechRequest() async throws {
         mockSession.dataTask = try DataTaskMock.successfulJson(with: AudioSpeechResult(audio: .init()))
         mockMiddleware.interceptRequestReturnValue = .init(url: interceptedURL)

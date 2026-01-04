@@ -1,6 +1,6 @@
 //
 //  AssistantsResult.swift
-//  
+//
 //
 //  Created by Chris Dillard on 11/07/2023.
 //
@@ -8,7 +8,6 @@
 import Foundation
 
 public struct AssistantsResult: Codable, Equatable, Sendable {
-
     public let data: [AssistantResult]?
     public let firstId: String?
     public let lastId: String?

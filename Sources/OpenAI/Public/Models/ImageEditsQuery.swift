@@ -1,6 +1,6 @@
 //
 //  ImageEditsQuery.swift
-//  
+//
 //
 //  Created by Aled Samuel on 24/04/2023.
 //
@@ -8,7 +8,6 @@
 import Foundation
 
 public struct ImageEditsQuery: Codable, Hashable, Sendable {
-
     public typealias InputImage = ImagesQuery.InputImage
     public typealias ResponseFormat = ImagesQuery.ResponseFormat
     public typealias Size = ImagesQuery.Size
@@ -114,7 +113,7 @@ extension ImageEditsQuery: MultipartFormDataBodyEncodable {
             .string(paramName: "prompt", value: prompt),
             .string(paramName: "n", value: n),
             .string(paramName: "size", value: size),
-            .string(paramName: "quality", value: quality?.rawValue)
+            .string(paramName: "quality", value: quality?.rawValue),
         ]
 
         // Only gpt-image-1 supports multiple images, so fallback to single image upload for others

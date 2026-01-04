@@ -1,5 +1,5 @@
 //
-//  ParsingOptions.swift
+//  CodingUserInfoKey+ParsingOptions.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 27.03.2025.

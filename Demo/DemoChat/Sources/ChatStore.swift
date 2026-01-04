@@ -5,8 +5,8 @@
 //  Created by Sihao Lu on 3/25/23.
 //
 
-import Foundation
 import Combine
+import Foundation
 import OpenAI
 import SwiftUI
 
@@ -20,7 +20,7 @@ public final class ChatStore: ObservableObject {
             updateDebouncedConversations(with: conversations)
         }
     }
-    
+
     @Published var debouncedConversations: [Conversation] = []
     @Published var conversationErrors: [Conversation.ID: Error] = [:]
     @Published var selectedConversationID: Conversation.ID?
@@ -57,6 +57,7 @@ public final class ChatStore: ObservableObject {
     }
 
     // MARK: - Events
+
     func createConversation(type: ConversationType = .normal, assistantId: String? = nil) {
         let conversation = Conversation(id: idProvider(), messages: [], type: type, assistantId: assistantId)
         conversations.append(conversation)
@@ -69,7 +70,7 @@ public final class ChatStore: ObservableObject {
     func deleteConversation(_ conversationId: Conversation.ID) {
         conversations.removeAll(where: { $0.id == conversationId })
     }
-    
+
     func sendMessage(
         _ message: Message,
         conversationId: Conversation.ID,
@@ -80,7 +81,7 @@ public final class ChatStore: ObservableObject {
             return
         }
 
-        switch conversations[conversationIndex].type  {
+        switch conversations[conversationIndex].type {
         case .normal:
             isSendingMessage = true
             conversations[conversationIndex].messages.append(message)
@@ -91,66 +92,60 @@ public final class ChatStore: ObservableObject {
                 stream: isStreamEnabled
             )
             isSendingMessage = false
-            // For assistant case we send chats to thread and then poll, polling will receive sent chat + new assistant messages.
+        // For assistant case we send chats to thread and then poll, polling will receive sent chat + new assistant messages.
         case .assistant:
-
             // First message in an assistant thread.
             if conversations[conversationIndex].messages.count == 0 {
-
                 var localMessage = message
                 localMessage.isLocal = true
                 conversations[conversationIndex].messages.append(localMessage)
 
-                guard let newMessage = ChatQuery.ChatCompletionMessageParam(role: message.role, content: message.content) else { 
+                guard let newMessage = ChatQuery.ChatCompletionMessageParam(role: message.role, content: message.content) else {
                     print("error: Couldn't form message")
                     return
                 }
 
                 do {
-
                     let threadsQuery = ThreadsQuery(messages: [newMessage])
                     let threadsResult = try await openAIClient.threads(query: threadsQuery)
 
-                    guard let currentAssistantId = conversations[conversationIndex].assistantId else { return print("No assistant selected.")}
+                    guard let currentAssistantId = conversations[conversationIndex].assistantId else { return print("No assistant selected.") }
 
-                    let runsQuery = RunsQuery(assistantId:  currentAssistantId)
+                    let runsQuery = RunsQuery(assistantId: currentAssistantId)
                     let runsResult = try await openAIClient.runs(threadId: threadsResult.id, query: runsQuery)
 
                     // check in on the run every time the poller gets hit.
                     startPolling(conversationId: conversationId, runId: runsResult.id, threadId: threadsResult.id)
-                }
-                catch {
+                } catch {
                     print("error: \(error) creating thread w/ message")
                 }
             }
             // Subsequent messages on the assistant thread.
             else {
-
                 var localMessage = message
                 localMessage.isLocal = true
                 conversations[conversationIndex].messages.append(localMessage)
 
                 do {
-                    guard let currentThreadId else { return print("No thread to add message to.")}
+                    guard let currentThreadId else { return print("No thread to add message to.") }
 
-                    let _ = try await openAIClient.threadsAddMessage(threadId: currentThreadId,
-                                                                     query: MessageQuery(role: message.role, content: message.content))
+                    _ = try await openAIClient.threadsAddMessage(threadId: currentThreadId,
+                                                                 query: MessageQuery(role: message.role, content: message.content))
 
-                    guard let currentAssistantId = conversations[conversationIndex].assistantId else { return print("No assistant selected.")}
+                    guard let currentAssistantId = conversations[conversationIndex].assistantId else { return print("No assistant selected.") }
 
                     let runsQuery = RunsQuery(assistantId: currentAssistantId)
                     let runsResult = try await openAIClient.runs(threadId: currentThreadId, query: runsQuery)
 
                     // check in on the run every time the poller gets hit.
                     startPolling(conversationId: conversationId, runId: runsResult.id, threadId: currentThreadId)
-                }
-                catch {
+                } catch {
                     print("error: \(error) adding to thread w/ message")
                 }
             }
         }
     }
-    
+
     func completeChat(
         conversationId: Conversation.ID,
         model: Model,
@@ -176,14 +171,14 @@ public final class ChatStore: ObservableObject {
                         "location": .init(
                             .type(.string),
                             .description("The city and state, e.g. San Francisco, CA")
-                        )
+                        ),
                     ]),
                     .required(["location"])
                 )
             ))
 
             let functions = [weatherFunction]
-            
+
             let chatQuery = ChatQuery(
                 messages: conversation.messages.map { message in
                     switch message.role {
@@ -196,7 +191,7 @@ public final class ChatStore: ObservableObject {
                             return ChatQuery.ChatCompletionMessageParam.user(
                                 .init(content: .contentParts([
                                     .text(.init(text: message.content)),
-                                    .image(.init(imageUrl: .init(imageData: image.data, detail: nil)))
+                                    .image(.init(imageUrl: .init(imageData: image.data, detail: nil))),
                                 ]))
                             )
                         } else {
@@ -221,7 +216,7 @@ public final class ChatStore: ObservableObject {
                 model: model,
                 tools: functions
             )
-            
+
             if stream {
                 try await completeConversationStreaming(
                     conversationIndex: conversationIndex,
@@ -234,15 +229,15 @@ public final class ChatStore: ObservableObject {
             conversationErrors[conversationId] = error
         }
     }
-    
+
     private func completeConversation(conversationIndex: Int, query: ChatQuery) async throws {
         let chatResult: ChatResult = try await openAIClient.chats(query: query)
         chatResult.choices
             .map {
-                guard let role = ChatQuery.ChatCompletionMessageParam.Role.init(rawValue: $0.message.role) else {
+                guard let role = ChatQuery.ChatCompletionMessageParam.Role(rawValue: $0.message.role) else {
                     fatalError()
                 }
-                
+
                 return Message(
                     id: chatResult.id,
                     role: role,
@@ -253,19 +248,19 @@ public final class ChatStore: ObservableObject {
                 conversations[conversationIndex].messages.append(message)
             }
     }
-    
+
     private func completeConversationStreaming(conversationIndex: Int, query: ChatQuery) async throws {
         let chatsStream: AsyncThrowingStream<ChatStreamResult, Error> = openAIClient.chatsStream(query: query)
-        
+
         var functionCalls = [Int: (name: String?, arguments: String)]()
-        
+
         for try await partialChatResult in chatsStream {
             for choice in partialChatResult.choices {
                 let existingMessages = conversations[conversationIndex].messages
                 // Function calls are also streamed, so we need to accumulate.
                 choice.delta.toolCalls?.forEach { toolCallDelta in
                     let index = toolCallDelta.index
-                    
+
                     if let functionCallDelta = toolCallDelta.function {
                         if functionCalls[index] == nil {
                             functionCalls[index] = (functionCallDelta.name, "")
@@ -275,31 +270,31 @@ public final class ChatStore: ObservableObject {
                         }
                     }
                 }
-                
+
                 var messageText = choice.delta.content ?? ""
                 if let finishReason = choice.finishReason, finishReason == .toolCalls {
                     for (_, functionCall) in functionCalls {
                         messageText += "Function call: name=\(functionCall.name ?? "") arguments=\(functionCall.arguments)\n"
                     }
                 }
-                
+
                 let message = Message(
                     id: partialChatResult.id,
                     role: choice.delta.role ?? .assistant,
                     content: messageText,
                     createdAt: Date(timeIntervalSince1970: TimeInterval(partialChatResult.created))
                 )
-                
+
                 if let existingMessageIndex = existingMessages.firstIndex(where: { $0.id == partialChatResult.id }) {
                     // Meld into previous message
                     let previousMessage = existingMessages[existingMessageIndex]
-                    
+
                     let role = if let new = choice.delta.role {
                         new
                     } else {
                         previousMessage.role
                     }
-                    
+
                     let combinedMessage = Message(
                         id: message.id, // id stays the same for different deltas
                         role: role,
@@ -341,7 +336,7 @@ public final class ChatStore: ObservableObject {
             try await handleRunRetrieveSteps()
 
             switch result.status {
-                // Get threadsMesages.
+            // Get threadsMesages.
             case .completed:
                 handleCompleted()
             case .failed:
@@ -358,8 +353,9 @@ public final class ChatStore: ObservableObject {
             }
         }
     }
+
     // END Polling section
-    
+
     // This function is called when a thread is marked "completed" by the run status API.
     private func handleCompleted() {
         guard let conversationIndex = conversations.firstIndex(where: { $0.id == currentConversationId }) else {
@@ -390,7 +386,6 @@ public final class ChatStore: ObservableObject {
                     await MainActor.run {
                         // Check if this message from the API matches a local message
                         if let localMessageIndex = self.conversations[conversationIndex].messages.firstIndex(where: { $0.isLocal == true }) {
-
                             // Replace the local message with the API message
                             self.conversations[conversationIndex].messages[localMessageIndex] = message
                         } else {
@@ -402,17 +397,17 @@ public final class ChatStore: ObservableObject {
             }
         }
     }
-    
+
     // Store the function call as a message and submit tool outputs with a simple done message.
     private func handleRequiresAction(_ result: RunResult) async throws {
         guard let currentThreadId, let currentRunId else {
             return
         }
-        
+
         guard let toolCalls = result.requiredAction?.submitToolOutputs.toolCalls else {
             return
         }
-        
+
         var toolOutputs = [RunToolOutputsQuery.ToolOutput]()
 
         for toolCall in toolCalls {
@@ -426,15 +421,15 @@ public final class ChatStore: ObservableObject {
                 isRunStep: true
             )
             await addOrUpdateRunStepMessage(runStepMessage)
-            
+
             // Just return a generic "Done" output for now
             toolOutputs.append(.init(toolCallId: toolCall.id, output: "Done"))
         }
-        
+
         let query = RunToolOutputsQuery(toolOutputs: toolOutputs)
         _ = try await openAIClient.runSubmitToolOutputs(threadId: currentThreadId, runId: currentRunId, query: query)
     }
-    
+
     // The run retrieval steps are fetched in a separate task. This request is fetched, checking for new run steps, each time the run is fetched.
     private func handleRunRetrieveSteps() async throws {
         let stepsResult = try await openAIClient.runRetrieveSteps(threadId: currentThreadId ?? "", runId: currentRunId ?? "", before: nil)
@@ -456,7 +451,6 @@ public final class ChatStore: ObservableObject {
 
                 case .function:
                     msgContent = "function\nname: \(step.function?.name ?? "")\nargs: \(step.function?.arguments ?? "{}")"
-
                 }
                 let runStepMessage = Message(
                     id: step.id,
@@ -469,21 +463,20 @@ public final class ChatStore: ObservableObject {
             }
         }
     }
-    
+
     @MainActor
     private func addOrUpdateRunStepMessage(_ message: Message) async {
         guard let conversationIndex = conversations.firstIndex(where: { $0.id == currentConversationId }) else {
             return
         }
-        
+
         if let localMessageIndex = conversations[conversationIndex].messages.firstIndex(where: { $0.isRunStep == true && $0.id == message.id }) {
             conversations[conversationIndex].messages[localMessageIndex] = message
-        }
-        else {
+        } else {
             conversations[conversationIndex].messages.append(message)
         }
     }
-    
+
     private func updateDebouncedConversations(with conversations: [Conversation]) {
         if currentUpdateTask == nil {
             scheduleReplaceDebouncedConversations(withConversations: conversations)
@@ -491,7 +484,7 @@ public final class ChatStore: ObservableObject {
             conversationsForNextUpdateTask = conversations
         }
     }
-    
+
     private func scheduleReplaceDebouncedConversations(withConversations conversations: [Conversation]) {
         currentUpdateTask = .init(operation: {
             // Debouncing because otherwise it's hard for ExyteChat to handle very quick updates
@@ -502,10 +495,10 @@ public final class ChatStore: ObservableObject {
                 assert(error is CancellationError)
                 return
             }
-            
+
             self.debouncedConversations = conversations
             self.currentUpdateTask = nil
-            
+
             if let pendingItem = conversationsForNextUpdateTask {
                 conversationsForNextUpdateTask = nil
                 scheduleReplaceDebouncedConversations(withConversations: pendingItem)

@@ -9,11 +9,11 @@ import Foundation
 
 final class SessionInvalidator: CancellableRequest {
     private let session: InvalidatableSession
-    
+
     init(session: InvalidatableSession) {
         self.session = session
     }
-    
+
     func cancelRequest() {
         session.invalidateAndCancel()
     }

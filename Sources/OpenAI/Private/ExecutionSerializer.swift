@@ -13,7 +13,7 @@ protocol ExecutionSerializer: Sendable {
 
 struct GCDQueueAsyncExecutionSerializer: ExecutionSerializer {
     let queue: DispatchQueue
-    
+
     func dispatch(_ closure: @escaping () -> Void) {
         queue.async(execute: .init(block: closure))
     }

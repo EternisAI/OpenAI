@@ -1,6 +1,6 @@
 //
 //  JSONSchemaConvertible.swift
-//  
+//
 //
 //  Created by Andriy Gordiyenko on 8/28/24.
 //

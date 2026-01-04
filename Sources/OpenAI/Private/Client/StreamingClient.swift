@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  StreamingClient.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 02.04.2025.
@@ -14,7 +14,7 @@ final class StreamingClient: @unchecked Sendable {
     private let cancellablesFactory: CancellablesFactory
     private let executionSerializer: ExecutionSerializer
     private var streamingSessions: [NSObject: InvalidatableSession] = [:]
-    
+
     init(
         configuration: OpenAI.Configuration,
         streamingSessionFactory: StreamingSessionFactory,
@@ -28,7 +28,7 @@ final class StreamingClient: @unchecked Sendable {
         self.cancellablesFactory = cancellablesFactory
         self.executionSerializer = executionSerializer
     }
-    
+
     func performStreamingRequest<ResultType: Codable & Sendable>(
         request: any URLRequestBuildable,
         onResult: @escaping @Sendable (Result<ResultType, Error>) -> Void,
@@ -50,14 +50,14 @@ final class StreamingClient: @unchecked Sendable {
                 completion?(error)
                 self?.invalidateSession(session)
             }
-            
+
             return runSession(session)
         } catch {
             completion?(error)
             return NoOpCancellableRequest()
         }
     }
-    
+
     func performSpeechStreamingRequest(
         request: any URLRequestBuildable,
         onResult: @escaping @Sendable (Result<AudioSpeechResult, Error>) -> Void,
@@ -79,14 +79,14 @@ final class StreamingClient: @unchecked Sendable {
                 completion?(error)
                 self?.invalidateSession(session)
             }
-            
+
             return runSession(session)
         } catch {
             completion?(error)
             return NoOpCancellableRequest()
         }
     }
-    
+
     func performResponsesStreamingRequest(
         request: any URLRequestBuildable,
         onResult: @escaping @Sendable (Result<ResponseStreamEvent, Error>) -> Void,
@@ -108,30 +108,30 @@ final class StreamingClient: @unchecked Sendable {
                 completion?(error)
                 self?.invalidateSession(session)
             }
-            
+
             return runSession(session)
         } catch {
             completion?(error)
             return NoOpCancellableRequest()
         }
     }
-    
+
     private func runSession<I>(_ session: StreamingSession<I>) -> CancellableRequest {
         let performableSession = session.makeSession()
-        
+
         executionSerializer.dispatch {
             self.streamingSessions[session] = performableSession
         }
-        
+
         performableSession.performSession()
-        
+
         return cancellablesFactory.makeSessionCanceller(
             session: performableSession
         )
     }
-    
+
     private func invalidateSession(_ object: NSObject) {
-        self.executionSerializer.dispatch {
+        executionSerializer.dispatch {
             let invalidatableSession = self.streamingSessions.removeValue(forKey: object)
             invalidatableSession?.invalidateAndCancel()
         }

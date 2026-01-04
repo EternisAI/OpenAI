@@ -10,12 +10,11 @@ import Foundation
 /// Given a prompt and/or an input image, the model will generate a new image.
 /// https://platform.openai.com/docs/guides/images
 public struct ImagesQuery: Codable, Equatable, Sendable {
-    
     public enum ResponseFormat: String, Codable, Hashable, Sendable {
         case url
         case b64_json
     }
-    
+
     /// A text description of the desired image(s). The maximum length is 1000 characters for dall-e-2 and 4000 characters for dall-e-3.
     public let prompt: String
     /// The model to use for image generation.
@@ -44,7 +43,7 @@ public struct ImagesQuery: Codable, Equatable, Sendable {
         prompt: String,
         model: Model? = nil,
         n: Int? = nil,
-        quality:Self.Quality? = nil,
+        quality: Self.Quality? = nil,
         responseFormat: Self.ResponseFormat? = nil,
         size: Size? = nil,
         style: Self.Style? = nil,
@@ -79,7 +78,7 @@ public struct ImagesQuery: Codable, Equatable, Sendable {
     public enum Quality: String, Codable, CaseIterable, Hashable, Sendable {
         case standard
         case hd
-        case high, medium, low  /// for gpt-image-1
+        case high, medium, low /// for gpt-image-1
     }
 
     /// The size of the generated images.
@@ -92,7 +91,7 @@ public struct ImagesQuery: Codable, Equatable, Sendable {
         case _1024_1792 = "1024x1792" // for dall-e-3 models
         case _1536x1024 = "1536x1024" // only for gpt-image-1
         case _1024x1536 = "1024x1536" // only for gpt-image-1
-        case auto                     // only for gpt-image-1
+        case auto // only for gpt-image-1
     }
 
     public enum InputImage: Codable, Hashable, Sendable {

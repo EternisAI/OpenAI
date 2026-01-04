@@ -5,21 +5,21 @@
 //  Created by Ihor Makhnyk on 20.11.2023.
 //
 
+import AVFAudio
 import OpenAI
 import SwiftUI
-import AVFAudio
 
 public final class SpeechStore: ObservableObject {
     public var openAIClient: OpenAIProtocol
-    
+
     @Published var audioObjects: [AudioObject] = []
-    
+
     public init(
         openAIClient: OpenAIProtocol
     ) {
         self.openAIClient = openAIClient
     }
-    
+
     struct AudioObject: Identifiable {
         let id = UUID()
         let prompt: String
@@ -27,7 +27,7 @@ public final class SpeechStore: ObservableObject {
         let originResponse: AudioSpeechResult
         let format: String
     }
-    
+
     @MainActor
     func createSpeech(_ query: AudioSpeechQuery) async {
         let input = query.input
@@ -45,7 +45,7 @@ public final class SpeechStore: ObservableObject {
             print("[SpeechStore] createSpeech error: \(error.localizedDescription)")
         }
     }
-    
+
     func getFileInDocumentsDirectory(_ data: Data, fileName: String, _ completion: @escaping (URL) -> Void) {
         if let fileURL = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true) {
             let saveURL = fileURL.appendingPathComponent(fileName)

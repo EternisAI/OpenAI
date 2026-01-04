@@ -16,11 +16,12 @@ public struct EasyInputMessage: Codable, Hashable, Sendable {
     /// The role of the message input. One of `user`, `assistant`, `system`, or
     /// `developer`.
     @frozen public enum RolePayload: String, Codable, Hashable, Sendable, CaseIterable {
-        case user = "user"
-        case assistant = "assistant"
-        case system = "system"
-        case developer = "developer"
+        case user
+        case assistant
+        case system
+        case developer
     }
+
     /// The role of the message input. One of `user`, `assistant`, `system`, or
     /// `developer`.
     public let role: EasyInputMessage.RolePayload
@@ -31,17 +32,17 @@ public struct EasyInputMessage: Codable, Hashable, Sendable {
         case textInput(String)
         /// A list of one or many input items to the model, containing different content types.
         case inputItemContentList([InputContent])
-        
+
         public init(from decoder: any Decoder) throws {
             var errors: [any Error] = []
             do {
-                self = .textInput(try decoder.decodeFromSingleValueContainer())
+                self = try .textInput(decoder.decodeFromSingleValueContainer())
                 return
             } catch {
                 errors.append(error)
             }
             do {
-                self = .inputItemContentList(try decoder.decodeFromSingleValueContainer())
+                self = try .inputItemContentList(decoder.decodeFromSingleValueContainer())
                 return
             } catch {
                 errors.append(error)
@@ -52,6 +53,7 @@ public struct EasyInputMessage: Codable, Hashable, Sendable {
                 errors: errors
             )
         }
+
         public func encode(to encoder: any Encoder) throws {
             switch self {
             case let .textInput(value):
@@ -61,6 +63,7 @@ public struct EasyInputMessage: Codable, Hashable, Sendable {
             }
         }
     }
+
     /// Text, image, or audio input to the model, used to generate a response.
     /// Can also contain previous assistant responses.
     public let content: EasyInputMessage.ContentPayload
@@ -81,6 +84,7 @@ public struct EasyInputMessage: Codable, Hashable, Sendable {
         self.content = content
         self.type = type
     }
+
     public enum CodingKeys: String, CodingKey {
         case role
         case content

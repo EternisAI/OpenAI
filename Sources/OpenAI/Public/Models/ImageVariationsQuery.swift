@@ -1,6 +1,6 @@
 //
 //  ImageVariationsQuery.swift
-//  
+//
 //
 //  Created by Aled Samuel on 24/04/2023.
 //
@@ -62,7 +62,7 @@ extension ImageVariationsQuery: MultipartFormDataBodyEncodable {
             .string(paramName: "responseFormat", value: responseFormat),
             .string(paramName: "user", value: user),
             .string(paramName: "n", value: n),
-            .string(paramName: "size", value: size)
+            .string(paramName: "size", value: size),
         ])
         return bodyBuilder.build()
     }

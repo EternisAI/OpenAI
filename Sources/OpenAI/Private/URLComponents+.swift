@@ -7,7 +7,7 @@
 
 import Foundation
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 extension URLComponents {
@@ -16,15 +16,15 @@ extension URLComponents {
         components.scheme = configuration.scheme
         components.host = configuration.host
         components.port = configuration.port
-        
+
         let pathComponents = [configuration.basePath, path]
             .filter { !$0.isEmpty }
             .map { $0.trimmingCharacters(in: ["/"]) }
-        
+
         components.path = "/" + pathComponents.joined(separator: "/")
         return components
     }
-    
+
     var urlSafe: URL {
         if let url {
             return url

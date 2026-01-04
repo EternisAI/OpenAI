@@ -11,7 +11,7 @@ import Foundation
 /// When editing the list of tool calls - also check Tool type if the list of tools should be updated
 public enum OutputItem: Codable, Hashable, Sendable {
     public typealias Schemas = Components.Schemas
-    
+
     /// An output message from the model.
     case outputMessage(Schemas.OutputMessage)
     /// The results of a file search tool call. See the `file search guide` for more information:
@@ -40,7 +40,7 @@ public enum OutputItem: Codable, Hashable, Sendable {
     case mcpListTools(Schemas.MCPListTools)
     /// A request for human approval of a tool invocation.
     case mcpApprovalRequest(Schemas.MCPApprovalRequest)
-    
+
     public init(from decoder: any Decoder) throws {
         let generated = try Schemas.OutputItem(from: decoder)
         if let value = generated.value1 {

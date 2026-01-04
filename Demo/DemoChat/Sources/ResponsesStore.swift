@@ -5,30 +5,30 @@
 //  Created by Oleksii Nezhyborets on 08.04.2025.
 //
 
-import SwiftUI
 import ExyteChat
 import OpenAI
+import SwiftUI
 
 @MainActor
 public final class ResponsesStore: ObservableObject {
     struct ConversationTurn: Identifiable, Hashable, Sendable {
-        public enum TurnType: Sendable {
+        enum TurnType: Sendable {
             case userInput
             case response
         }
-        
+
         let id: String
         let type: TurnType
         let chatMessage: ExyteChat.Message
     }
-    
+
     struct WeatherFunctionCall: Identifiable {
         let id = UUID()
         let functionName: String
         let location: String
         let unit: String
     }
-    
+
     public enum StoreError: DescribedError {
         case unhandledOutputItem(OutputItem)
         case noResponseToUpdate
@@ -42,20 +42,20 @@ public final class ResponsesStore: ObservableObject {
         case unknownFunctionCalled(name: String)
         case noFunctionToolCallToReply
     }
-    
+
     private class ResponseData {
         let id: String
-        
+
         var message: MessageData?
         var functionCall: WeatherFunctionCall?
-        
+
         init(id: String, message: MessageData? = nil, functionCall: WeatherFunctionCall? = nil) {
             self.id = id
             self.message = message
             self.functionCall = functionCall
         }
     }
-    
+
     private class MessageData {
         let id: String
         let user: User
@@ -71,7 +71,7 @@ public final class ResponsesStore: ObservableObject {
             self.annotations = annotations
         }
     }
-    
+
     private let weatherFunctionTool = FunctionTool(
         name: "get_current_weather",
         description: "Get the current weather in a given location",
@@ -85,7 +85,7 @@ public final class ResponsesStore: ObservableObject {
                 "unit": .init(
                     .type(.string),
                     .enumValues(["celsius", "fahrenheit"])
-                )
+                ),
             ]),
             .required(["location", "unit"]),
             .additionalProperties(.boolean(false))
@@ -93,7 +93,7 @@ public final class ResponsesStore: ObservableObject {
         // all fields must be required and additionalProperties set to false, see property's documentation comment on more details
         strict: true
     )
-    
+
     private var responseBeingStreamed: ResponseData?
     private var currentUpdateTask: Task<Void, Never>?
     private var conversationTurnForNextUpdateTask: ConversationTurn?
@@ -102,32 +102,32 @@ public final class ResponsesStore: ObservableObject {
             chatMessages = conversationTurns.map(\.chatMessage)
         }
     }
-    
+
     private var messageBeingStreamed: MessageData? {
         get {
             responseBeingStreamed?.message
         }
-        
+
         set {
             assert(responseBeingStreamed != nil)
             responseBeingStreamed?.message = newValue
         }
     }
-    
+
     private var lastFinishedFunctionToolCall: OutputItem.Schemas.FunctionToolCall? {
         didSet {
             guard let call = lastFinishedFunctionToolCall else {
                 functionCall = nil
                 return
             }
-            
+
             let parsedArguments = parseWeatherFunctionCall(functionName: call.name, arguments: call.arguments)
             functionCall = parsedArguments
         }
     }
-    
+
     public var client: ResponsesEndpointProtocol
-    
+
     @Published private(set) var chatMessages: [ExyteChat.Message] = []
     @Published private(set) var inProgress = false
     @Published var webSearchInProgress = false
@@ -148,27 +148,27 @@ public final class ResponsesStore: ObservableObject {
     private var lastOpenAIResponseId: String?
 
     var onFunctionCalled: (() -> Void)?
-    
+
     /// Reference to MCP tools store for getting enabled tools
     public weak var mcpToolsStore: MCPToolsStore?
 
     public init(client: ResponsesEndpointProtocol) {
         self.client = client
     }
-    
+
     public func send(message: ExyteChat.DraftMessage, model: Model, stream: Bool, webSearchEnabled: Bool, functionCallingEnabled: Bool, mcpEnabled: Bool = false) async throws {
         guard !inProgress else {
             return
         }
-        
+
         inProgress = true
         defer {
             inProgress = false
         }
-        
+
         let messageId = UUID().uuidString
         let currentUserId = UUID().uuidString
-        
+
         await conversationTurns.append(.init(
             id: messageId,
             type: .userInput,
@@ -178,28 +178,29 @@ public final class ResponsesStore: ObservableObject {
                     id: currentUserId,
                     name: "Me",
                     avatarURL: nil,
-                    isCurrentUser: true),
+                    isCurrentUser: true
+                ),
                 status: .none,
                 draft: message
             )
         ))
-        
+
         let input: CreateModelResponseQuery.Input
-        
+
         if let media = message.medias.first, media.type == .image {
             guard let imageData = await media.getData() else {
                 throw StoreError.noInputImageData(media)
             }
-            
+
             guard let image = UIImage(data: imageData) else {
                 throw StoreError.noInputImageData(media)
             }
-            
+
             let resizedImage = image.resizedToFit()
             guard let resizedImageData = resizedImage.pngData() else {
                 throw StoreError.couldNotResizeInputImage
             }
-            
+
             input = .inputItemList([
                 .inputMessage(.init(
                     role: .user,
@@ -210,14 +211,15 @@ public final class ResponsesStore: ObservableObject {
                     content: .inputItemContentList([
                         .inputImage(
                             .init(imageData: resizedImageData, detail: .auto)
-                        )
-                    ]))
+                        ),
+                    ])
                 )
+                ),
             ])
         } else {
             input = .textInput(message.text)
         }
-        
+
         try await createResponse(
             input: input,
             model: model,
@@ -227,12 +229,12 @@ public final class ResponsesStore: ObservableObject {
             mcpEnabled: mcpEnabled
         )
     }
-    
+
     func replyFunctionCall(result: String, model: Model, stream: Bool, webSearchEnabled: Bool, functionCallingEnabled: Bool, mcpEnabled: Bool = false) async throws {
         guard let toolCall = lastFinishedFunctionToolCall else {
             throw StoreError.noFunctionToolCallToReply
         }
-        
+
         try await createResponse(
             input: .inputItemList([
                 .item(.functionToolCall(toolCall)),
@@ -240,7 +242,7 @@ public final class ResponsesStore: ObservableObject {
                     callId: toolCall.callId,
                     _type: .functionCallOutput,
                     output: result
-                )))
+                ))),
             ]),
             model: model,
             stream: stream,
@@ -248,10 +250,10 @@ public final class ResponsesStore: ObservableObject {
             functionCallingEnabled: functionCallingEnabled,
             mcpEnabled: mcpEnabled
         )
-        
+
         lastFinishedFunctionToolCall = nil
     }
-    
+
     func cancelFunctionCall() {
         lastFinishedFunctionToolCall = nil
     }
@@ -309,7 +311,7 @@ public final class ResponsesStore: ObservableObject {
         showMCPApprovalDialog = false
         mcpApprovalRequestResponseId = nil
     }
-    
+
     private func createResponse(input: CreateModelResponseQuery.Input, model: Model, stream: Bool, webSearchEnabled: Bool, functionCallingEnabled: Bool, mcpEnabled: Bool = false) async throws {
         // Use the actual OpenAI response ID for API continuity, not the conversation turn ID
         let previousResponseId = lastOpenAIResponseId
@@ -339,13 +341,13 @@ public final class ResponsesStore: ObservableObject {
             // Check if model supports MCP tools
             let mcpCompatibleModels: Set<String> = [
                 Model.gpt4_o, Model.gpt4_1, Model.chatgpt_4o_latest,
-                Model.gpt4_o_mini, Model.gpt4_1_mini, Model.gpt4_1_nano
+                Model.gpt4_o_mini, Model.gpt4_1_mini, Model.gpt4_1_nano,
             ]
 
             if !mcpCompatibleModels.contains(model) {
                 print("Warning: Model '\(model)' may not support MCP tools. Recommended models: \(mcpCompatibleModels.joined(separator: ", "))")
             }
-            
+
             // make it flexiable
 
             // Add GitHub MCP server tool using OpenAI's native MCP support
@@ -353,7 +355,6 @@ public final class ResponsesStore: ObservableObject {
             let authHeaders = mcpToolsStore?.authHeaders
 
             if !enabledTools.isEmpty, let authHeaders = authHeaders {
-
                 let githubMCPTool = Tool.mcpTool(
                     .init(
                         _type: .mcp,
@@ -364,7 +365,7 @@ public final class ResponsesStore: ObservableObject {
                         requireApproval: .case2(.always)
                     )
                 )
-                
+
                 tools.append(githubMCPTool)
                 print("Added GitHub MCP server tool with \(enabledTools.count) enabled tools: \(enabledTools)")
                 print("MCP tool includes authentication headers: \(authHeaders.keys.joined(separator: ", "))")
@@ -431,7 +432,8 @@ public final class ResponsesStore: ObservableObject {
 
             // Check if it's an unhandled event error
             if let storeError = error as? StoreError,
-               case .unhandledResponseStreamEvent(let event) = storeError {
+               case let .unhandledResponseStreamEvent(event) = storeError
+            {
                 print("❌ Unhandled ResponseStreamEvent: \(event)")
                 print("Event type: \(type(of: event))")
             }
@@ -457,7 +459,7 @@ public final class ResponsesStore: ObservableObject {
             throw error
         }
     }
-    
+
     private func createResponse(query: CreateModelResponseQuery) async throws {
         let response = try await client.createResponse(query: query)
 
@@ -466,7 +468,7 @@ public final class ResponsesStore: ObservableObject {
 
         for output in response.output {
             switch output {
-            case .outputMessage(let outputMessage):
+            case let .outputMessage(outputMessage):
                 let message = chatMessage(
                     fromOutputContent: outputMessage.content[0],
                     messageId: outputMessage.id,
@@ -489,10 +491,10 @@ public final class ResponsesStore: ObservableObject {
             }
         }
     }
-    
+
     private func createResponseStreaming(query: CreateModelResponseQuery) async throws {
         let stream: AsyncThrowingStream<ResponseStreamEvent, Error> = client.createResponseStreaming(query: query)
-        
+
         var eventNumber = 1
         for try await event in stream {
             print("---event number: \(eventNumber)---")
@@ -502,138 +504,127 @@ public final class ResponsesStore: ObservableObject {
             eventNumber += 1
         }
     }
-    
+
     private func handleResponseStreamEvent(_ event: ResponseStreamEvent) throws {
         switch event {
-        case .created(let responseEvent):
+        case let .created(responseEvent):
             // #1
             inProgress = true
             responseBeingStreamed = .init(id: responseEvent.response.id)
             // Track the actual OpenAI response ID for API continuity
             lastOpenAIResponseId = responseEvent.response.id
-        case .inProgress(_ /* let responseInProgressEvent */):
+        case .inProgress(_ /* let responseInProgressEvent */ ):
             // #2
             inProgress = true
-        case .outputItem(let outputItemEvent):
+        case let .outputItem(outputItemEvent):
             try handleOutputItemEvent(outputItemEvent)
-        case .webSearchCall(let webSearchCallEvent):
+        case let .webSearchCall(webSearchCallEvent):
             switch webSearchCallEvent {
-            case .inProgress(_ /* let inProgressEvent */):
+            case .inProgress(_ /* let inProgressEvent */ ):
                 webSearchInProgress = true
-            case .searching(_ /* let searchingEvent */):
+            case .searching(_ /* let searchingEvent */ ):
                 webSearchInProgress = true
-            case .completed(_ /* let completedEvent */):
+            case .completed(_ /* let completedEvent */ ):
                 webSearchInProgress = false
             }
-        case .functionCallArguments(_ /* let functionCallArgumentsEvent */):
+        case .functionCallArguments(_ /* let functionCallArgumentsEvent */ ):
             break
-        case .contentPart(.added(let contentPartAddedEvent)):
+        case let .contentPart(.added(contentPartAddedEvent)):
             try updateMessageBeingStreamed(
                 messageId: contentPartAddedEvent.itemId,
                 outputContent: contentPartAddedEvent.part
             )
-        case .outputText(let outputTextEvent):
+        case let .outputText(outputTextEvent):
             try handleOutputTextEvent(outputTextEvent)
-        case .contentPart(.done(let contentPartDoneEvent)):
+        case let .contentPart(.done(contentPartDoneEvent)):
             try updateMessageBeingStreamed(
                 messageId: contentPartDoneEvent.itemId,
-                outputContent: contentPartDoneEvent.part,
+                outputContent: contentPartDoneEvent.part
             )
-        case .completed(_ /* let responseEvent */):
+        case .completed(_ /* let responseEvent */ ):
             // # 29
             responseBeingStreamed = nil
             inProgress = false
-        case .mcpCall(let mcpCallEvent):
+        case let .mcpCall(mcpCallEvent):
             try handleMCPCallEvent(mcpCallEvent)
-        case .mcpCallArguments(let mcpCallArgumentsEvent):
+        case let .mcpCallArguments(mcpCallArgumentsEvent):
             try handleMCPCallArgumentsEvent(mcpCallArgumentsEvent)
-        case .mcpListTools(let mcpListToolsEvent):
+        case let .mcpListTools(mcpListToolsEvent):
             try handleMCPListToolsEvent(mcpListToolsEvent)
-        case .queued(_ /* let responseEvent */):
+        case .queued(_ /* let responseEvent */ ):
             // Response is queued - no action needed
             break
-        case .failed(_ /* let responseEvent */):
+        case .failed(_ /* let responseEvent */ ):
             // Response failed - could show error in UI
             print("Response failed")
-            break
-        case .incomplete(_ /* let responseEvent */):
+        case .incomplete(_ /* let responseEvent */ ):
             // Response incomplete - could show warning in UI
             print("Response incomplete")
-            break
-        case .error(let errorEvent):
+        case let .error(errorEvent):
             // Error event - log the error
             print("Response error: \(errorEvent)")
-            break
-        case .refusal(let refusalEvent):
+        case let .refusal(refusalEvent):
             // Refusal event - handle refusal
             print("Response refusal: \(refusalEvent)")
-            break
-        case .outputTextAnnotation(let annotationEvent):
+        case let .outputTextAnnotation(annotationEvent):
             // Handle text annotations
             switch annotationEvent {
-            case .added(let event):
+            case let .added(event):
                 // TODO: Implement proper annotation handling when type conversion is resolved
                 print("Text annotation added: itemId=\(event.itemId), annotationIndex=\(event.annotationIndex)")
             }
-        case .reasoning(let reasoningEvent):
+        case let .reasoning(reasoningEvent):
             // Handle reasoning events - could show reasoning in UI
             switch reasoningEvent {
-            case .delta(let event):
+            case let .delta(event):
                 print("Reasoning delta: \(event.sequenceNumber)")
-            case .done(let event):
+            case let .done(event):
                 print("Reasoning done: \(event.sequenceNumber)")
             }
-        case .reasoningSummary(let reasoningSummaryEvent):
+        case let .reasoningSummary(reasoningSummaryEvent):
             // Handle reasoning summary events
             switch reasoningSummaryEvent {
-            case .delta(let event):
+            case let .delta(event):
                 print("Reasoning summary delta: \(event.sequenceNumber)")
-            case .done(let event):
+            case let .done(event):
                 print("Reasoning summary done: \(event.sequenceNumber)")
             }
-        case .audio(_ /* let audioEvent */):
+        case .audio(_ /* let audioEvent */ ):
             // Audio events - not implemented yet
             print("Audio event received (not implemented)")
-            break
-        case .audioTranscript(_ /* let audioTranscriptEvent */):
+        case .audioTranscript(_ /* let audioTranscriptEvent */ ):
             // Audio transcript events - not implemented yet
             print("Audio transcript event received (not implemented)")
-            break
-        case .codeInterpreterCall(_ /* let codeInterpreterCallEvent */):
+        case .codeInterpreterCall(_ /* let codeInterpreterCallEvent */ ):
             // Code interpreter events - not implemented yet
             print("Code interpreter call event received (not implemented)")
-            break
-        case .fileSearchCall(_ /* let fileSearchCallEvent */):
+        case .fileSearchCall(_ /* let fileSearchCallEvent */ ):
             // File search events - not implemented yet
             print("File search call event received (not implemented)")
-            break
-        case .imageGenerationCall(_ /* let imageGenerationCallEvent */):
+        case .imageGenerationCall(_ /* let imageGenerationCallEvent */ ):
             // Image generation events - not implemented yet
             print("Image generation call event received (not implemented)")
-            break
-        case .reasoningSummaryPart(_ /* let reasoningSummaryPartEvent */):
+        case .reasoningSummaryPart(_ /* let reasoningSummaryPartEvent */ ):
             // Reasoning summary part events - not implemented yet
             print("Reasoning summary part event received (not implemented)")
-            break
-        case .reasoningSummaryText(_ /* let reasoningSummaryTextEvent */):
+        case .reasoningSummaryText(_ /* let reasoningSummaryTextEvent */ ):
             // Reasoning summary text events - not implemented yet
             print("Reasoning summary text event received (not implemented)")
-            break
         }
     }
-    
+
     private func handleOutputItemEvent(_ event: ResponseStreamEvent.OutputItemEvent) throws {
         switch event {
-        case .added(let outputItemAddedEvent):
+        case let .added(outputItemAddedEvent):
             try handleOutputItemAdded(outputItemAddedEvent.item)
-        case .done(let outputItemDoneEvent):
+        case let .done(outputItemDoneEvent):
             try handleOutputItemDone(outputItemDoneEvent.item)
         }
     }
-    
+
     private func handleOutputItemAdded(_ outputItem: OutputItem) throws {
         switch outputItem {
-        case .outputMessage(let outputMessage):
+        case let .outputMessage(outputMessage):
             // Message, role: assistant
             let role = outputMessage.role.rawValue
             // outputMessage.content is empty, but we can add empty message just to show a progress
@@ -643,27 +634,27 @@ public final class ResponsesStore: ObservableObject {
                 text: "",
                 annotations: []
             ))
-        case .webSearchToolCall(_ /* let webSearchToolCall */):
+        case .webSearchToolCall(_ /* let webSearchToolCall */ ):
             webSearchInProgress = true
-        case .functionToolCall(_ /* let functionToolCall */):
+        case .functionToolCall(_ /* let functionToolCall */ ):
             break
-        case .mcpApprovalRequest(let approvalRequest):
+        case let .mcpApprovalRequest(approvalRequest):
             // Handle MCP approval request - show approval prompt to user
             handleMCPApprovalRequest(approvalRequest)
-        case .mcpListTools(_ /* let mcpListTools */):
+        case .mcpListTools(_ /* let mcpListTools */ ):
             // MCP tools listed - no UI action needed
             break
-        case .mcpToolCall(_ /* let mcpCall */):
+        case .mcpToolCall(_ /* let mcpCall */ ):
             // MCP tool call in progress - no UI action needed
             break
         default:
             throw StoreError.unhandledOutputItem(outputItem)
         }
     }
-    
+
     private func handleOutputItemDone(_ outputItem: OutputItem) throws {
         switch outputItem {
-        case .outputMessage(let outputMessage):
+        case let .outputMessage(outputMessage):
             // Message. Role: assistant
             assert(outputMessage.id == messageBeingStreamed?.id)
             for content in outputMessage.content {
@@ -673,21 +664,21 @@ public final class ResponsesStore: ObservableObject {
                 )
             }
             messageBeingStreamed = nil
-        case .webSearchToolCall(_ /* let webSearchToolCall */):
+        case .webSearchToolCall(_ /* let webSearchToolCall */ ):
             webSearchInProgress = false
-        case .functionToolCall(let functionToolCall):
+        case let .functionToolCall(functionToolCall):
             guard functionToolCall.name == weatherFunctionTool.name else {
                 throw StoreError.unknownFunctionCalled(name: functionToolCall.name)
             }
 
             lastFinishedFunctionToolCall = functionToolCall
-        case .mcpApprovalRequest(_ /* let approvalRequest */):
+        case .mcpApprovalRequest(_ /* let approvalRequest */ ):
             // MCP approval request completed - no additional action needed
             break
-        case .mcpListTools(_ /* let mcpListTools */):
+        case .mcpListTools(_ /* let mcpListTools */ ):
             // MCP tools listing completed - no additional action needed
             break
-        case .mcpToolCall(let mcpCall):
+        case let .mcpToolCall(mcpCall):
             // MCP tool call completed - could show result in UI
             print("MCP tool call completed: \(mcpCall.name)")
             if let output = mcpCall.output {
@@ -697,16 +688,16 @@ public final class ResponsesStore: ObservableObject {
             throw StoreError.unhandledOutputItem(outputItem)
         }
     }
-    
+
     private func handleOutputTextEvent(_ outputTextEvent: ResponseStreamEvent.OutputTextEvent) throws {
         switch outputTextEvent {
-        case .delta(let responseTextDeltaEvent):
+        case let .delta(responseTextDeltaEvent):
             try applyOutputTextDeltaToMessageBeingStreamed(
                 messageId: responseTextDeltaEvent.itemId,
                 newText: responseTextDeltaEvent.delta
             )
         // Note: Annotations are now handled via separate outputTextAnnotation events
-        case .done(let responseTextDoneEvent):
+        case let .done(responseTextDoneEvent):
             if messageBeingStreamed?.text != responseTextDoneEvent.text {
                 throw StoreError.incompleteLocalTextOnOutputTextDoneEvent(
                     local: messageBeingStreamed?.text ?? "",
@@ -715,38 +706,38 @@ public final class ResponsesStore: ObservableObject {
             }
         }
     }
-    
+
     private func handleMCPCallArgumentsEvent(_ mcpCallEvent: ResponseStreamEvent.MCPCallArgumentsEvent) throws {
         switch mcpCallEvent {
-        case .delta(let event):
+        case let .delta(event):
             print("MCP Call Arguments Delta, sequence: \(event.sequenceNumber)")
-        case .done(let event):
+        case let .done(event):
             print("MCP Call Arguments Done, sequence: \(event.sequenceNumber)")
         }
     }
 
     private func handleMCPCallEvent(_ mcpCallEvent: ResponseStreamEvent.MCPCallEvent) throws {
         switch mcpCallEvent {
-        case .completed(let event):
+        case let .completed(event):
             print("MCP Tool Call Completed, sequence: \(event.sequenceNumber)")
-        case .failed(let event):
+        case let .failed(event):
             print("MCP Tool Call Failed, sequence: \(event.sequenceNumber)")
-        case .inProgress(let event):
+        case let .inProgress(event):
             print("MCP Tool Call In Progress, sequence: \(event.sequenceNumber)")
         }
     }
 
     private func handleMCPListToolsEvent(_ mcpListToolsEvent: ResponseStreamEvent.MCPListToolsEvent) throws {
         switch mcpListToolsEvent {
-        case .completed(let event):
+        case let .completed(event):
             print("MCP Tools Listed, sequence: \(event.sequenceNumber)")
-        case .failed(let event):
+        case let .failed(event):
             print("MCP List Tools Failed, sequence: \(event.sequenceNumber)")
-        case .inProgress(let event):
+        case let .inProgress(event):
             print("MCP List Tools In Progress, sequence: \(event.sequenceNumber)")
         }
     }
-    
+
     private func setMessageBeingStreamed(message: MessageData) throws {
         guard let responseBeingStreamed else {
             fatalError()
@@ -755,7 +746,7 @@ public final class ResponsesStore: ObservableObject {
         if let messageBeingStreamed, message.id == messageBeingStreamed.id {
             conversationTurns.removeLast()
         }
-        
+
         messageBeingStreamed = message
         conversationTurns.append(
             .init(
@@ -765,22 +756,22 @@ public final class ResponsesStore: ObservableObject {
             )
         )
     }
-    
+
     private func updateMessageBeingStreamed(
         messageId: String,
         outputContent: ResponseStreamEvent.Schemas.OutputContent
     ) throws {
         try updateMessageBeingStreamed(messageId: messageId) { message in
             switch outputContent {
-            case .OutputTextContent(let outputText):
+            case let .OutputTextContent(outputText):
                 message.text = outputText.text
                 message.annotations = outputText.annotations
-            case .RefusalContent(let refusal):
+            case let .RefusalContent(refusal):
                 message.refusalText = refusal.refusal
             }
         }
     }
-    
+
     private func conversationTurn(withResponseData responseData: ResponseData, messageData: MessageData) -> ConversationTurn {
         .init(
             id: responseData.id,
@@ -788,7 +779,7 @@ public final class ResponsesStore: ObservableObject {
             chatMessage: chatMessage(from: messageData)
         )
     }
-    
+
     private func chatMessage(from messageData: MessageData) -> ExyteChat.Message {
         makeChatMessage(
             withText: messageData.text,
@@ -797,7 +788,7 @@ public final class ResponsesStore: ObservableObject {
             user: messageData.user
         )
     }
-    
+
     private func replaceLastConversationTurn(with updatedTurn: ConversationTurn) {
         if currentUpdateTask == nil {
             scheduleReplaceConversationTurnTask(withUpdatedTurn: updatedTurn)
@@ -805,7 +796,7 @@ public final class ResponsesStore: ObservableObject {
             conversationTurnForNextUpdateTask = updatedTurn
         }
     }
-    
+
     private func scheduleReplaceConversationTurnTask(withUpdatedTurn updatedTurn: ConversationTurn) {
         currentUpdateTask = .init(operation: {
             // Debouncing because otherwise it's hard for ExyteChat to handle very quick updates
@@ -816,76 +807,74 @@ public final class ResponsesStore: ObservableObject {
                 assert(error is CancellationError)
                 return
             }
-            
+
             var turns = self.conversationTurns
             turns.removeLast()
             turns.append(updatedTurn)
             self.conversationTurns = turns
             self.currentUpdateTask = nil
-            
+
             if let pendingItem = conversationTurnForNextUpdateTask {
                 conversationTurnForNextUpdateTask = nil
                 scheduleReplaceConversationTurnTask(withUpdatedTurn: pendingItem)
             }
         })
     }
-    
+
     private func applyOutputTextDeltaToMessageBeingStreamed(messageId: String, newText: String) throws {
         try updateMessageBeingStreamed(messageId: messageId) { message in
             message.text += newText
         }
     }
-    
 
-    
     private func updateMessageBeingStreamed(messageId: String, _ updateClosure: (MessageData) -> Void) throws {
         guard let responseBeingStreamed else {
             throw StoreError.noResponseToUpdate
         }
-        
+
         guard let messageBeingStreamed else {
             throw StoreError.noMessageToUpdate
         }
-        
+
         guard messageBeingStreamed.id == messageId else {
             throw StoreError.unexpectedMessage(id: messageId, expectedId: messageBeingStreamed.id)
         }
-        
+
         updateClosure(messageBeingStreamed)
         replaceLastConversationTurn(
             with: conversationTurn(withResponseData: responseBeingStreamed, messageData: messageBeingStreamed)
         )
     }
-    
+
     private func parseWeatherFunctionCall(functionName: String, arguments: String) -> WeatherFunctionCall? {
         guard let data = arguments.data(using: .utf8) else {
             print("outputItem functionToolCall - done, error: can't create data from arguments string: \(arguments)")
             return nil
         }
-        
+
         do {
             guard let dictionary = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
                 print("outputItem functionToolCall - done, error, can't create jsonObject from data: \(data)")
                 return nil
             }
-            
+
             guard let location = dictionary["location"] as? String else {
                 print("outputItem functionToolCall - done, error: location argument (string) not found in dictionary: \(dictionary)")
                 return nil
             }
-            
+
             guard let unit = dictionary["unit"] as? String else {
                 print("outputItem functionToolCall - done, error: unit argument (string) not found in dictionary: \(dictionary)")
                 return nil
             }
-            
+
             return .init(functionName: functionName, location: location, unit: unit)
         } catch {
             print("outputItem functionToolCall - done, error parsing JSON: \(error)")
             return nil
         }
     }
-    
+
     private func conversationTurn(
         fromOutputContent outputContent: ResponseStreamEvent.Schemas.OutputContent,
         messageId: String,
@@ -895,7 +884,7 @@ public final class ResponsesStore: ObservableObject {
         guard let responseBeingStreamed else {
             throw StoreError.noResponseToUpdate
         }
-        
+
         return .init(
             id: responseBeingStreamed.id,
             type: .response,
@@ -907,7 +896,7 @@ public final class ResponsesStore: ObservableObject {
             )
         )
     }
-    
+
     private func chatMessage(
         fromOutputContent outputContent: ResponseStreamEvent.Schemas.OutputContent,
         messageId: String,
@@ -915,27 +904,27 @@ public final class ResponsesStore: ObservableObject {
         username: String
     ) -> ExyteChat.Message {
         switch outputContent {
-        case .OutputTextContent(let outputText):
+        case let .OutputTextContent(outputText):
             return makeChatMessage(
                 withText: outputText.text,
                 annotations: outputText.annotations,
                 messageId: messageId,
                 user: systemUser(withId: userId, username: username)
             )
-        case .RefusalContent(let refusal):
+        case let .RefusalContent(refusal):
             let message = ExyteChat.Message(
                 id: messageId,
                 user: systemUser(withId: userId, username: username),
                 text: refusal.refusal
             )
-            
+
             return message
         }
     }
-    
+
     private func makeChatMessage(
         withText text: String,
-        annotations: [ResponseStreamEvent.Annotation],
+        annotations _: [ResponseStreamEvent.Annotation],
         messageId: String,
         user: ExyteChat.User
     ) -> ExyteChat.Message {
@@ -946,7 +935,7 @@ public final class ResponsesStore: ObservableObject {
         )
         return chatMessage
     }
-    
+
     private func systemUser(withId id: String, username: String) -> ExyteChat.User {
         .init(
             id: id,

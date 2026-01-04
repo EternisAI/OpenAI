@@ -7,7 +7,7 @@
 
 import Foundation
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 import OpenAI
 
@@ -15,16 +15,16 @@ final class MockMiddleware: OpenAIMiddleware, @unchecked Sendable {
     var interceptRequestReturnValue: URLRequest?
     var interceptStreamingDataReturnValue: Data?
     var interceptResponseReturnValue: (response: URLResponse?, data: Data?)?
-    
+
     func intercept(request: URLRequest) -> URLRequest {
         interceptRequestReturnValue ?? request
     }
-    
-    func interceptStreamingData(request: URLRequest?, _ data: Data) -> Data {
+
+    func interceptStreamingData(request _: URLRequest?, _ data: Data) -> Data {
         interceptStreamingDataReturnValue ?? data
     }
-    
-    func intercept(response: URLResponse?, request: URLRequest, data: Data?) -> (response: URLResponse?, data: Data?) {
+
+    func intercept(response: URLResponse?, request _: URLRequest, data: Data?) -> (response: URLResponse?, data: Data?) {
         interceptResponseReturnValue ?? (response, data)
     }
 }

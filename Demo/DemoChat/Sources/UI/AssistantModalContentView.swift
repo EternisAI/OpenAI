@@ -5,8 +5,8 @@
 //  Created by Chris Dillard on 11/9/23.
 //
 
-import SwiftUI
 import OpenAI
+import SwiftUI
 
 struct AssistantModalContentView: View {
     enum Mode {
@@ -46,7 +46,7 @@ struct AssistantModalContentView: View {
             }
         }
     }
-    
+
     @ViewBuilder
     private var form: some View {
         Form {
@@ -61,17 +61,17 @@ struct AssistantModalContentView: View {
                 TextEditor(text: $customInstructions)
                     .frame(minHeight: 100)
             }
-            
+
             Section("Tools") {
                 Toggle(isOn: $codeInterpreter, label: {
                     Text("Code interpreter")
                 })
-                
+
                 Toggle(isOn: $fileSearch, label: {
                     Text("File Search")
                 })
             }
-            
+
             Section("Functions") {
                 if !functions.isEmpty {
                     ForEach(functions, id: \.name) { function in
@@ -124,17 +124,16 @@ struct AssistantModalContentView: View {
                         }
                     }
                 }
-                
+
                 if let selectedFileURL {
                     HStack {
                         Text("File: \(selectedFileURL.lastPathComponent)")
-                        
+
                         Button("Remove") {
                             self.selectedFileURL = nil
                         }
                     }
-                }
-                else {
+                } else {
                     Button("Upload File") {
                         isPickerPresented = true
                     }
@@ -179,7 +178,7 @@ extension FunctionDeclaration {
         guard let parameters else {
             return nil
         }
-        
+
         do {
             let parameterData = try JSONEncoder().encode(parameters)
             return String(data: parameterData, encoding: .utf8)

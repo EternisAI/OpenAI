@@ -6,9 +6,9 @@
 //
 
 #if os(iOS)
-import UIKit
+    import UIKit
 #elseif os(macOS)
-import AppKit
+    import AppKit
 #endif
 import OpenAI
 import SwiftUI
@@ -28,25 +28,25 @@ struct DetailView: View {
     let conversation: Conversation
     let error: Error?
     let sendMessage: (String, Message.Image?, Model, Bool) -> Void
-    
+
     @Binding var isSendingMessage: Bool
-    
+
     private var fillColor: Color {
-#if os(iOS)
-        return Color(uiColor: UIColor.systemBackground)
-#elseif os(macOS)
-        return Color(nsColor: NSColor.textBackgroundColor)
-#endif
+        #if os(iOS)
+            return Color(uiColor: UIColor.systemBackground)
+        #elseif os(macOS)
+            return Color(nsColor: NSColor.textBackgroundColor)
+        #endif
     }
-    
+
     private var strokeColor: Color {
-#if os(iOS)
-        return Color(uiColor: UIColor.systemGray5)
-#elseif os(macOS)
-        return Color(nsColor: NSColor.lightGray)
-#endif
+        #if os(iOS)
+            return Color(uiColor: UIColor.systemGray5)
+        #elseif os(macOS)
+            return Color(nsColor: NSColor.lightGray)
+        #endif
     }
-    
+
     var body: some View {
         NavigationStack {
             chatView()
@@ -66,12 +66,11 @@ struct DetailView: View {
                 .toolbar {
                     if conversation.type == .assistant {
                         ToolbarItem(placement: .navigationBarTrailing) {
-                            
                             Menu {
                                 ForEach(availableAssistants, id: \.self) { item in
                                     Button(item.name) {
                                         print("Select assistant")
-                                        //selectedItem = item
+                                        // selectedItem = item
                                     }
                                 }
                             } label: {
@@ -99,7 +98,7 @@ struct DetailView: View {
                         } label: {
                             Text(streamEnabled ? "Disable streaming" : "Enable streaming")
                         }
-                        
+
                         ForEach(DetailView.availableChatModels, id: \.self) { model in
                             Button {
                                 selectedChatModel = model
@@ -121,7 +120,7 @@ struct DetailView: View {
                 )
         }
     }
-    
+
     @ViewBuilder
     private func chatView() -> some View {
         ExyteChat.ChatView(
@@ -131,11 +130,12 @@ struct DetailView: View {
             didSendMessage: { draftMessage in
                 Task {
                     let image: Message.Image?
-                    
+
                     if let media = draftMessage.medias.first,
                        media.type == .image,
                        let url = await media.getThumbnailURL(),
-                       let data = await media.getThumbnailData() {
+                       let data = await media.getThumbnailData()
+                    {
                         image = .init(
                             attachmentId: media.id.uuidString,
                             thumbnailURL: url,
@@ -144,7 +144,7 @@ struct DetailView: View {
                     } else {
                         image = nil
                     }
-                    
+
                     sendMessage(
                         draftMessage.text,
                         image,
@@ -152,12 +152,13 @@ struct DetailView: View {
                         streamEnabled
                     )
                 }
-        })
+            }
+        )
         .setAvailableInputs([.text, .media])
         .messageUseMarkdown(true)
         .betweenListAndInputViewBuilder(infoMessage)
     }
-    
+
     @ViewBuilder func infoMessage() -> some View {
         if isSendingMessage {
             infoMessage("Sending...", isError: false)
@@ -176,14 +177,14 @@ struct DetailView: View {
         .font(.caption)
         .foregroundColor({
             #if os(iOS)
-            return Color(uiColor: isError ? .systemRed : .secondaryLabel)
+                return Color(uiColor: isError ? .systemRed : .secondaryLabel)
             #elseif os(macOS)
-            return Color(isError ? .systemRed : .secondaryLabel)
+                return Color(isError ? .systemRed : .secondaryLabel)
             #endif
         }())
         .padding(.horizontal)
     }
-    
+
     func currentAssistantName() -> String {
         availableAssistants.filter { conversation.assistantId == $0.id }.first?.name ?? ""
     }
@@ -200,17 +201,16 @@ struct DetailView_Previews: PreviewProvider {
                     Message(id: "2", role: .user, content: "I need help with my subscription.", createdAt: Date(timeIntervalSinceReferenceDate: 100)),
                     Message(id: "3", role: .assistant, content: "Sure, what seems to be the problem with your subscription?", createdAt: Date(timeIntervalSinceReferenceDate: 200)),
                     Message(id: "4", role: .tool, content:
-                              """
-                              get_current_weather({
-                                "location": "Glasgow, Scotland",
-                                "format": "celsius"
-                              })
-                              """, createdAt: Date(timeIntervalSinceReferenceDate: 200))
+                        """
+                        get_current_weather({
+                          "location": "Glasgow, Scotland",
+                          "format": "celsius"
+                        })
+                        """, createdAt: Date(timeIntervalSinceReferenceDate: 200)),
                 ]
             ),
             error: nil,
-            sendMessage: { _, _, _, _  in }, isSendingMessage: Binding.constant(false)
+            sendMessage: { _, _, _, _ in }, isSendingMessage: Binding.constant(false)
         )
     }
 }
-

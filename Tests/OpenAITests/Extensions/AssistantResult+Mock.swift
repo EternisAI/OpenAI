@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  AssistantResult+Mock.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 24.01.2025.

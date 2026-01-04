@@ -5,9 +5,9 @@
 //  Created by Oleksii Nezhyborets on 20.05.2025.
 //
 
-import Testing
-@testable import OpenAI
 import Foundation
+@testable import OpenAI
+import Testing
 
 struct ChatQueryCodingTests {
     @Test func encodeUserMessageWithImageContentParts() async throws {
@@ -23,11 +23,11 @@ struct ChatQueryCodingTests {
                             )
                         )),
                     ])
-                ))
+                )),
             ],
             model: .gpt4_1
         )
-        
+
         let expected = """
         {
             "model": "gpt-4.1",
@@ -51,19 +51,19 @@ struct ChatQueryCodingTests {
             "stream": false
         }
         """
-        
+
         let encodedQuery = try encodedAndComparable(query)
         let decodedExpectation = try decodedAndComparable(expected)
         #expect(encodedQuery == decodedExpectation)
     }
-    
+
     @Test func encodePredictionWithTextContent() async throws {
         let query = ChatQuery(
             messages: [],
             model: .gpt4_o,
             prediction: .staticContent(.init(content: .textContent("text_content")))
         )
-        
+
         let expected = """
         {
             "model": "gpt-4o",
@@ -75,13 +75,13 @@ struct ChatQueryCodingTests {
             "stream": false
         }
         """
-        
+
         #expect(try equal(query, expected))
     }
-    
+
     @Test func encodeServiceTier() throws {
         let query = ChatQuery(messages: [], model: .gpt4_o, serviceTier: .flexTier)
-        
+
         let expected = """
         {
             "model": "gpt-4o",
@@ -90,10 +90,10 @@ struct ChatQueryCodingTests {
             "stream": false
         }
         """
-        
+
         #expect(try equal(query, expected))
     }
-    
+
     @Test func encodeWebSearchOptions() throws {
         let query = ChatQuery(
             messages: [],
@@ -110,7 +110,7 @@ struct ChatQueryCodingTests {
                 searchContextSize: .medium
             )
         )
-        
+
         let expected = """
         {
             "model": "gpt-4o",
@@ -130,25 +130,25 @@ struct ChatQueryCodingTests {
             "stream": false
         }
         """
-        
+
         #expect(try equal(query, expected))
     }
-    
+
     private func equal(_ query: Codable, _ expected: String) throws -> Bool {
         let encodedQuery = try encodedAndComparable(query)
         let decodedExpectation = try decodedAndComparable(expected)
         return encodedQuery == decodedExpectation
     }
-    
+
     private func encodedAndComparable(_ candidate: Codable) throws -> NSDictionary {
-        try jsonDataAsNSDictionary(try JSONEncoder().encode(candidate))
+        try jsonDataAsNSDictionary(JSONEncoder().encode(candidate))
     }
-    
+
     private func decodedAndComparable(_ candidate: String) throws -> NSDictionary {
         try jsonDataAsNSDictionary(candidate.data(using: .utf8)!)
     }
 
     private func jsonDataAsNSDictionary(_ data: Data) throws -> NSDictionary {
-        NSDictionary(dictionary: try JSONSerialization.jsonObject(with: data, options: []) as! [String: Any])
+        try NSDictionary(dictionary: JSONSerialization.jsonObject(with: data, options: []) as! [String: Any])
     }
 }

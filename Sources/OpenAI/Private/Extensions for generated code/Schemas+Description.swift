@@ -22,12 +22,12 @@ extension Components.Schemas.Response: CustomStringConvertible {
 extension Components.Schemas.ModelResponseProperties: CustomStringConvertible {
     public var description: String {
         let parts: [String] = [
-                    "metadata: \(metadata.map(String.init(describing:)) ?? "nil")",
-                    "temperature: \(temperature.map(String.init(describing:)) ?? "nil")",
-                    "topP: \(topP.map(String.init(describing:)) ?? "nil")",
-                    "user: \(user.map { "\"\($0)\"" } ?? "nil")"
+            "metadata: \(metadata.map(String.init(describing:)) ?? "nil")",
+            "temperature: \(temperature.map(String.init(describing:)) ?? "nil")",
+            "topP: \(topP.map(String.init(describing:)) ?? "nil")",
+            "user: \(user.map { "\"\($0)\"" } ?? "nil")",
         ]
-        
+
         return "ModelResponseProperties(\(parts.joined(separator: ", ")))"
     }
 }

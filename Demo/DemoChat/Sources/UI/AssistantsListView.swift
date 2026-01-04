@@ -1,5 +1,5 @@
 //
-//  ListView.swift
+//  AssistantsListView.swift
 //  DemoChat
 //
 //  Created by Sihao Lu on 3/25/23.
@@ -35,7 +35,6 @@ struct AssistantsListView: View {
                     }
                 }
             }
-
 
             if isLoadingMore {
                 ProgressView()

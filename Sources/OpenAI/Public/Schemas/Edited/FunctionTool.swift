@@ -48,7 +48,7 @@ public struct FunctionTool: Codable, Hashable, Sendable {
         self.parameters = parameters
         self.strict = strict
     }
-    
+
     public enum CodingKeys: String, CodingKey {
         case type
         case name

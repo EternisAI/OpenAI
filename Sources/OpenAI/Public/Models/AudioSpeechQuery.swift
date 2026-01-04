@@ -1,6 +1,6 @@
 //
 //  AudioSpeechQuery.swift
-//  
+//
 //
 //  Created by Ihor Makhnyk on 13.11.2023.
 //
@@ -10,7 +10,6 @@ import Foundation
 /// Generates audio from the input text.
 /// Learn more: [OpenAI Speech – Documentation](https://platform.openai.com/docs/api-reference/audio/createSpeech)
 public struct AudioSpeechQuery: Codable, Sendable {
-    
     /// Encapsulates the voices available for audio generation.
     ///
     /// To get aquinted with each of the voices and listen to the samples visit:
@@ -29,7 +28,7 @@ public struct AudioSpeechQuery: Codable, Sendable {
         case shimmer
         case verse
     }
-    
+
     /// Encapsulates the response formats available for audio data.
     ///
     /// **Formats:**
@@ -47,6 +46,7 @@ public struct AudioSpeechQuery: Codable, Sendable {
         case wav
         case pcm
     }
+
     /// The text to generate audio for. The maximum length is 4096 characters.
     public let input: String
     /// One of the available TTS models: tts-1 or tts-1-hd
@@ -83,7 +83,6 @@ public struct AudioSpeechQuery: Codable, Sendable {
 }
 
 private extension AudioSpeechQuery {
-    
     static func validateSpeechModel(_ inputModel: Model) -> Model {
         let isModelOfIncorrentFormat = inputModel != .tts_1 && inputModel != .tts_1_hd && inputModel != .gpt_4o_mini_tts
         guard !isModelOfIncorrentFormat else {
@@ -95,7 +94,6 @@ private extension AudioSpeechQuery {
 }
 
 public extension AudioSpeechQuery {
-
     enum Speed: Double {
         case normal = 1.0
         case max = 4.0
@@ -103,7 +101,7 @@ public extension AudioSpeechQuery {
     }
 
     static func normalizeSpeechSpeed(_ inputSpeed: Double?) -> Double {
-        guard let inputSpeed = inputSpeed else { return Self.Speed.normal.rawValue }
+        guard let inputSpeed = inputSpeed else { return Speed.normal.rawValue }
         let isSpeedOutOfBounds = inputSpeed <= Self.Speed.min.rawValue || Self.Speed.max.rawValue <= inputSpeed
         guard !isSpeedOutOfBounds else {
             print("[AudioSpeech] Speed value must be between 0.25 and 4.0. Setting value to closest valid.")

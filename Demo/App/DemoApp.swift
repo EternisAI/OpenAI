@@ -19,10 +19,10 @@ struct DemoApp: App {
     let dateProvider: () -> Date
 
     init() {
-        self.idProvider = {
+        idProvider = {
             UUID().uuidString
         }
-        self.dateProvider = Date.init
+        dateProvider = Date.init
     }
 
     var body: some Scene {

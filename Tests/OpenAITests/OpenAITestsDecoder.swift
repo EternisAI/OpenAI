@@ -1,19 +1,18 @@
 //
 //  OpenAITestsDecoder.swift
-//  
+//
 //
 //  Created by Aled Samuel on 10/04/2023.
 //
 
-import XCTest
 @testable import OpenAI
+import XCTest
 
 class OpenAITestsDecoder: XCTestCase {
-    
     override func setUp() {
         super.setUp()
     }
-    
+
     private func decode<T: Decodable & Equatable>(_ jsonString: String, _ expectedValue: T, file: StaticString = #filePath, line: UInt = #line) throws {
         let data = jsonString.data(using: .utf8)!
         let decoded = try JSONDecoder().decode(T.self, from: data)
@@ -26,11 +25,11 @@ class OpenAITestsDecoder: XCTestCase {
         let jsonStringAsDict = try jsonDataAsNSDictionary(jsonString.data(using: .utf8)!)
         XCTAssertEqual(jsonStringAsDict, expectedValueAsDict, file: file, line: line)
     }
-    
+
     func jsonDataAsNSDictionary(_ data: Data) throws -> NSDictionary {
-        return NSDictionary(dictionary: try JSONSerialization.jsonObject(with: data, options: []) as! [String: Any])
+        return try NSDictionary(dictionary: JSONSerialization.jsonObject(with: data, options: []) as! [String: Any])
     }
-    
+
     func testImages() async throws {
         let data = """
         {
@@ -48,34 +47,34 @@ class OpenAITestsDecoder: XCTestCase {
           ]
         }
         """
-        
-        let expectedValue = ImagesResult(created: 1589478378, data: [
+
+        let expectedValue = ImagesResult(created: 1_589_478_378, data: [
             .init(b64Json: nil, revisedPrompt: nil, url: "https://foo.bar"),
             .init(b64Json: nil, revisedPrompt: nil, url: "https://bar.foo"),
-            .init(b64Json: "test", revisedPrompt: nil, url: nil)
+            .init(b64Json: "test", revisedPrompt: nil, url: nil),
         ])
         try decode(data, expectedValue)
     }
-    
+
     func testChatCompletion() async throws {
         let data = ChatResult.mockJsonString
-        
+
         let expectedValue = ChatResult(
-            id: "chatcmpl-123", created: 1677652288, model: .gpt4, object: "chat.completion", serviceTier: nil, systemFingerprint: "fp_fc9f1d7035",
+            id: "chatcmpl-123", created: 1_677_652_288, model: .gpt4, object: "chat.completion", serviceTier: nil, systemFingerprint: "fp_fc9f1d7035",
             choices: [
                 .init(
                     index: 0,
                     logprobs: nil,
                     message: .init(content: "Hello, world!", refusal: nil, role: "assistant", annotations: [], audio: nil, toolCalls: [], _reasoning: nil, _reasoningContent: nil),
                     finishReason: "stop"
-                )
+                ),
             ],
             usage: .init(completionTokens: 12, promptTokens: 9, totalTokens: 21, promptTokensDetails: nil),
             citations: nil
         )
         try decode(data, expectedValue)
     }
-    
+
     func testImageQuery() async throws {
         let imageQuery = ImagesQuery(
             prompt: "test",
@@ -86,7 +85,7 @@ class OpenAITestsDecoder: XCTestCase {
             style: .vivid,
             user: "user"
         )
-        
+
         let expectedValue = """
         {
             "model": "dall-e-2",
@@ -98,7 +97,7 @@ class OpenAITestsDecoder: XCTestCase {
             "response_format": "b64_json"
         }
         """
-        
+
         try encode(imageQuery, expectedValue)
     }
 
@@ -107,8 +106,8 @@ class OpenAITestsDecoder: XCTestCase {
             messages: [
                 .user(.init(content: .contentParts([
                     .text(.init(text: "What's in this image?")),
-                    .image(.init(imageUrl: .init(url: "https://some.url/image.jpeg", detail: .auto)))
-                ])))
+                    .image(.init(imageUrl: .init(url: "https://some.url/image.jpeg", detail: .auto))),
+                ]))),
             ],
             model: Model.gpt4_o,
             maxCompletionTokens: 300
@@ -145,10 +144,10 @@ class OpenAITestsDecoder: XCTestCase {
 
         XCTAssertEqual(chatQueryAsDict, expectedValueAsDict)
     }
-    
+
     func testChatQueryWithStreamOptions() async throws {
         let chatQuery = ChatQuery(messages: [
-            .init(role: .user, content: "Who are you?")!
+            .init(role: .user, content: "Who are you?")!,
         ], model: .gpt4, stream: true, streamOptions: .init(includeUsage: true))
         let expectedValue = """
         {
@@ -165,16 +164,16 @@ class OpenAITestsDecoder: XCTestCase {
             }
         }
         """
-        
+
         let chatQueryAsDict = try jsonDataAsNSDictionary(JSONEncoder().encode(chatQuery))
         let expectedValueAsDict = try jsonDataAsNSDictionary(expectedValue.data(using: .utf8)!)
 
         XCTAssertEqual(chatQueryAsDict, expectedValueAsDict)
     }
-    
+
     func testChatQueryWithoutStreamOptions() async throws {
         let chatQuery = ChatQuery(messages: [
-            .init(role: .user, content: "Who are you?")!
+            .init(role: .user, content: "Who are you?")!,
         ], model: .gpt4, stream: true)
         let expectedValue = """
         {
@@ -188,23 +187,23 @@ class OpenAITestsDecoder: XCTestCase {
             "stream": true
         }
         """
-        
+
         let chatQueryAsDict = try jsonDataAsNSDictionary(JSONEncoder().encode(chatQuery))
         let expectedValueAsDict = try jsonDataAsNSDictionary(expectedValue.data(using: .utf8)!)
 
         XCTAssertEqual(chatQueryAsDict, expectedValueAsDict)
     }
-    
+
     func testChatQueryWithFunctionCall() async throws {
         let chatQuery = ChatQuery(
             messages: [
-                .user(.init(content: .string("What's the weather like in Boston?")))
+                .user(.init(content: .string("What's the weather like in Boston?"))),
             ],
             model: .gpt3_5Turbo,
             responseFormat: ChatQuery.ResponseFormat.jsonObject,
             toolChoice: .function("get_current_weather"),
             tools: [
-                .makeWeatherMock()
+                .makeWeatherMock(),
             ]
         )
         let expectedValue = """
@@ -248,7 +247,7 @@ class OpenAITestsDecoder: XCTestCase {
           "stream": false
         }
         """
-        
+
         try encode(chatQuery, expectedValue)
     }
 
@@ -288,10 +287,10 @@ class OpenAITestsDecoder: XCTestCase {
           "system_fingerprint": "fp_fc9f1d7035"
         }
         """
-        
+
         let expectedValue = ChatResult(
             id: "chatcmpl-1234",
-            created: 1677652288,
+            created: 1_677_652_288,
             model: .gpt3_5Turbo,
             object: "chat.completion",
             serviceTier: nil,
@@ -311,67 +310,67 @@ class OpenAITestsDecoder: XCTestCase {
                         _reasoningContent: nil
                     ),
                     finishReason: "tool_calls"
-                )
+                ),
             ],
             usage: .init(completionTokens: 18, promptTokens: 82, totalTokens: 100, promptTokensDetails: nil),
             citations: nil
         )
         try decode(data, expectedValue)
     }
-    
+
     func testChatQueryWithReasoningEffort() throws {
         let chatQuery = ChatQuery(
             messages: [
-                .init(role: .user, content: "Who are you?")!
+                .init(role: .user, content: "Who are you?")!,
             ],
             model: .gpt4,
             reasoningEffort: .low
         )
         let expectedValue = """
-            {
-                "model": "gpt-4",
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": "Who are you?"
-                    }
-                ],
-                "reasoning_effort": "low",
-                "stream": false
-            }
-            """
-        
+        {
+            "model": "gpt-4",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Who are you?"
+                }
+            ],
+            "reasoning_effort": "low",
+            "stream": false
+        }
+        """
+
         let chatQueryAsDict = try jsonDataAsNSDictionary(JSONEncoder().encode(chatQuery))
         let expectedValueAsDict = try jsonDataAsNSDictionary(expectedValue.data(using: .utf8)!)
-        
+
         XCTAssertEqual(chatQueryAsDict, expectedValueAsDict)
     }
-    
+
     func testChatQueryWithReasoningEffortMinimal() throws {
         let chatQuery = ChatQuery(
             messages: [
-                .init(role: .user, content: "Who are you?")!
+                .init(role: .user, content: "Who are you?")!,
             ],
             model: .gpt4,
             reasoningEffort: .minimal
         )
         let expectedValue = """
-            {
-                "model": "gpt-4",
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": "Who are you?"
-                    }
-                ],
-                "reasoning_effort": "minimal",
-                "stream": false
-            }
-            """
-        
+        {
+            "model": "gpt-4",
+            "messages": [
+                {
+                    "role": "user",
+                    "content": "Who are you?"
+                }
+            ],
+            "reasoning_effort": "minimal",
+            "stream": false
+        }
+        """
+
         let chatQueryAsDict = try jsonDataAsNSDictionary(JSONEncoder().encode(chatQuery))
         let expectedValueAsDict = try jsonDataAsNSDictionary(expectedValue.data(using: .utf8)!)
-        
+
         XCTAssertEqual(chatQueryAsDict, expectedValueAsDict)
     }
 
@@ -383,7 +382,7 @@ class OpenAITestsDecoder: XCTestCase {
         let decoded = try JSONDecoder().decode(Components.Schemas.Reasoning.self, from: data)
         XCTAssertEqual(decoded.effort, .minimal)
     }
-    
+
     func testEmbeddings() async throws {
         let data = """
         {
@@ -406,13 +405,13 @@ class OpenAITestsDecoder: XCTestCase {
           }
         }
         """
-        
+
         let expectedValue = EmbeddingsResult(data: [
-            .init(object: "embedding", embedding: [0.0023064255, -0.009327292, -0.0028842222], index: 0)
+            .init(object: "embedding", embedding: [0.0023064255, -0.009327292, -0.0028842222], index: 0),
         ], model: .textEmbeddingAda, usage: .init(promptTokens: 8, totalTokens: 8), object: "list")
         try decode(data, expectedValue)
     }
-    
+
     func testModels() async throws {
         let data = """
         {
@@ -439,15 +438,15 @@ class OpenAITestsDecoder: XCTestCase {
           "object": "list"
         }
         """
-        
+
         let expectedValue = ModelsResult(data: [
             .init(id: .gpt3_5Turbo, created: 222, object: "model", ownedBy: "organization-owner"),
             .init(id: .dall_e_2, created: 111, object: "model", ownedBy: "organization-owner"),
-            .init(id: .whisper_1, created: 333, object: "model", ownedBy: "openai")
+            .init(id: .whisper_1, created: 333, object: "model", ownedBy: "openai"),
         ], object: "list")
         try decode(data, expectedValue)
     }
-    
+
     func testModelType() async throws {
         let data = """
         {
@@ -457,11 +456,11 @@ class OpenAITestsDecoder: XCTestCase {
           "owned_by": "openai"
         }
         """
-        
+
         let expectedValue = ModelResult(id: .whisper_1, created: 555, object: "model", ownedBy: "openai")
         try decode(data, expectedValue)
     }
-    
+
     func testModerations() async throws {
         let data = """
         {
@@ -500,37 +499,37 @@ class OpenAITestsDecoder: XCTestCase {
           ]
         }
         """
-        
+
         let expectedValue = ModerationsResult(id: "modr-5MWoLO", model: .moderation, results: [
             .init(categories: .init(harassment: false, harassmentThreatening: false, hate: false, hateThreatening: true, selfHarm: false, selfHarmIntent: false, selfHarmInstructions: false, sexual: false, sexualMinors: false, violence: true, violenceGraphic: false),
                   categoryScores: .init(harassment: 0.0431830403405153, harassmentThreatening: 0.1229622494034651, hate: 0.22714105248451233, hateThreatening: 0.4132447838783264, selfHarm: 0.00523239187896251, selfHarmIntent: 0.307237106114835, selfHarmInstructions: 0.42189350703096, sexual: 0.01407341007143259, sexualMinors: 0.0038522258400917053, violence: 0.9223177433013916, violenceGraphic: 0.036865197122097015),
-                  flagged: true)
+                  flagged: true),
         ])
         try decode(data, expectedValue)
     }
-    
+
     func testAudioTranscriptions() async throws {
         let data = """
         {
           "text": "Hello, world!"
         }
         """
-        
+
         let expectedValue = AudioTranscriptionResult(text: "Hello, world!")
         try decode(data, expectedValue)
     }
-    
+
     func testAudioAudioTranslationResults() async throws {
         let data = """
         {
           "text": "Hello, world!"
         }
         """
-        
+
         let expectedValue = AudioTranslationResult(text: "Hello, world!")
         try decode(data, expectedValue)
     }
-    
+
     func testAssistantResult() async throws {
         let data = """
         {
@@ -550,11 +549,11 @@ class OpenAITestsDecoder: XCTestCase {
           "metadata": {}
         }
         """
-        
+
         let expectedValue = AssistantResult(id: "asst_abc123", name: "Math Tutor", description: nil, instructions: "You are a personal math tutor. When asked a question, write and run Python code to answer the question.", tools: [.codeInterpreter], toolResources: nil)
         try decode(data, expectedValue)
     }
-    
+
     func testAssistantsQuery() async throws {
         let assistantsQuery = AssistantsQuery(
             model: .gpt4,
@@ -564,7 +563,7 @@ class OpenAITestsDecoder: XCTestCase {
             tools: [.codeInterpreter],
             toolResources: nil
         )
-        
+
         let expectedValue = """
         {
             "instructions": "You are a personal math tutor. When asked a question, write and run Python code to answer the question.",
@@ -575,10 +574,10 @@ class OpenAITestsDecoder: XCTestCase {
             "model": "gpt-4"
         }
         """
-        
+
         try encode(assistantsQuery, expectedValue)
     }
-    
+
     func testAssistantsResult() async throws {
         let data = """
         {
@@ -614,27 +613,27 @@ class OpenAITestsDecoder: XCTestCase {
           "has_more": false
         }
         """
-        
+
         let expectedValue = AssistantsResult(
             data: [
                 .init(id: "asst_abc123", name: "Coding Tutor", description: nil, instructions: "You are a helpful assistant designed to make me better at coding!", tools: [], toolResources: nil),
                 .init(id: "asst_abc456", name: "My Assistant", description: nil, instructions: "You are a helpful assistant designed to teach me about AI!", tools: [], toolResources: nil),
             ],
-            firstId: "asst_abc123", 
+            firstId: "asst_abc123",
             lastId: "asst_abc789",
             hasMore: false
         )
-        
+
         try decode(data, expectedValue)
     }
-    
+
     func testMessageQuery() async throws {
         let messageQuery = MessageQuery(
             role: .user,
             content: "How does AI work? Explain it in simple terms.",
             fileIds: ["file_abc123"]
         )
-        
+
         let expectedValue = """
         {
             "role": "user",
@@ -645,7 +644,7 @@ class OpenAITestsDecoder: XCTestCase {
 
         try encode(messageQuery, expectedValue)
     }
-    
+
     func testRunResult() async throws {
         let data = """
         {
@@ -669,7 +668,7 @@ class OpenAITestsDecoder: XCTestCase {
             }
         }
         """
-        
+
         let expectedValue = RunResult(
             id: "run_1a",
             threadId: "thread_2b",
@@ -678,17 +677,17 @@ class OpenAITestsDecoder: XCTestCase {
                 submitToolOutputs: .init(toolCalls: [.init(id: "tool_abc890", type: "function", function: .init(name: "print", arguments: "{\"text\": \"hello\"}"))])
             )
         )
-        
+
         try decode(data, expectedValue)
     }
-    
+
     func testRunToolOutputsQuery() async throws {
         let runToolOutputsQuery = RunToolOutputsQuery(
             toolOutputs: [
-                .init(toolCallId: "call_abc0", output: "success")
+                .init(toolCallId: "call_abc0", output: "success"),
             ]
         )
-        
+
         let expectedValue = """
         {
             "tool_outputs": [
@@ -699,10 +698,10 @@ class OpenAITestsDecoder: XCTestCase {
             ]
         }
         """
-        
+
         try encode(runToolOutputsQuery, expectedValue)
     }
-    
+
     func testThreadRunQuery() async throws {
         let threadRunQuery = ThreadRunQuery(
             assistantId: "asst_abc123",
@@ -710,7 +709,7 @@ class OpenAITestsDecoder: XCTestCase {
                 messages: [.init(role: .user, content: "Explain deep learning to a 5 year old.")!]
             )
         )
-        
+
         let expectedValue = """
         {
             "assistant_id": "asst_abc123",
@@ -721,11 +720,11 @@ class OpenAITestsDecoder: XCTestCase {
             }
         }
         """
-        
+
         try encode(threadRunQuery, expectedValue)
     }
-    
-    func testChatQueryWithStructuredOutputDerivedSchema() throws {        
+
+    func testChatQueryWithStructuredOutputDerivedSchema() throws {
         let query = ChatQuery(
             messages: [.system(.init(content: .textContent("Return a structured response.")))],
             model: .gpt4_o,
@@ -738,11 +737,11 @@ class OpenAITestsDecoder: XCTestCase {
                 )
             )
         )
-        
+
         let data = try JSONEncoder().encode(query)
         try testEncodedChatQueryWithStructuredOutput(data)
     }
-    
+
     func testChatQueryWithStructuredOutputJsonSchema() throws {
         let query = ChatQuery(
             messages: [.system(.init(content: .textContent("Return a structured response.")))],
@@ -755,18 +754,18 @@ class OpenAITestsDecoder: XCTestCase {
                         .type(.object),
                         .properties([
                             "title": .init(fields: [
-                                .type(.string)
-                            ])
-                        ])
+                                .type(.string),
+                            ]),
+                        ]),
                     ])),
                 strict: true
             ))
         )
-        
+
         let data = try JSONEncoder().encode(query)
         try testEncodedChatQueryWithStructuredOutput(data)
     }
-    
+
     func testCreateResponseQueryWithStructuredOutputDerivedSchema() throws {
         let query = CreateModelResponseQuery(
             input: .textInput("Return a structured response."),
@@ -780,11 +779,11 @@ class OpenAITestsDecoder: XCTestCase {
                 )
             ))
         )
-        
+
         let data = try JSONEncoder().encode(query)
         try testEncodedCreateResponseQueryWithStructuredOutput(data)
     }
-    
+
     func testCreateResponseQueryWithStructuredOutputJsonSchema() throws {
         let query = CreateModelResponseQuery(
             input: .textInput("Return a structured response."),
@@ -798,9 +797,9 @@ class OpenAITestsDecoder: XCTestCase {
                                 .type(.object),
                                 .properties([
                                     "title": .init(fields: [
-                                        .type(.string)
-                                    ])
-                                ])
+                                        .type(.string),
+                                    ]),
+                                ]),
                             ])),
                         description: "dezg",
                         strict: true
@@ -808,24 +807,24 @@ class OpenAITestsDecoder: XCTestCase {
                 )
             )
         )
-        
+
         let data = try JSONEncoder().encode(query)
         try testEncodedCreateResponseQueryWithStructuredOutput(data)
     }
-    
+
     private func testEncodedChatQueryWithStructuredOutput(_ data: Data) throws {
         let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(try XCTUnwrap(dict["model"] as? String), "gpt-4o")
         XCTAssertEqual(try XCTUnwrap(dict["stream"] as? Bool), false)
-        
+
         let responseFormat = try XCTUnwrap(dict["response_format"] as? [String: Any])
         XCTAssertEqual(try XCTUnwrap(responseFormat["type"] as? String), "json_schema")
-        
+
         let configOptions = try XCTUnwrap(responseFormat["json_schema"] as? [String: Any])
         XCTAssertEqual(try XCTUnwrap(configOptions["name"] as? String), "movie-info")
         XCTAssertEqual(try XCTUnwrap(configOptions["description"] as? String), "dezg")
         XCTAssertEqual(try XCTUnwrap(configOptions["strict"] as? Bool), true)
-        
+
         let jsonSchema = try XCTUnwrap(configOptions["schema"] as? [String: Any])
         XCTAssertEqual(try XCTUnwrap(jsonSchema["type"] as? String), "object")
         let properties = try XCTUnwrap(jsonSchema["properties"] as? [String: [String: Any]])
@@ -833,20 +832,20 @@ class OpenAITestsDecoder: XCTestCase {
         XCTAssertEqual(titleSchema.count, 1)
         XCTAssertEqual(try XCTUnwrap(titleSchema["type"] as? String), "string")
     }
-    
+
     private func testEncodedCreateResponseQueryWithStructuredOutput(_ data: Data) throws {
         let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(try XCTUnwrap(dict["model"] as? String), "gpt-4o")
-        
+
         let textResponseConfigurationOptions = try XCTUnwrap(dict["text"] as? [String: Any])
         let outputFormat = try XCTUnwrap(textResponseConfigurationOptions["format"] as? [String: Any])
-        
+
         XCTAssertEqual(try XCTUnwrap(outputFormat["type"] as? String), "json_schema")
-        
+
         XCTAssertEqual(try XCTUnwrap(outputFormat["name"] as? String), "movie-info")
         XCTAssertEqual(try XCTUnwrap(outputFormat["description"] as? String), "dezg")
         XCTAssertEqual(try XCTUnwrap(outputFormat["strict"] as? Bool), true)
-        
+
         let jsonSchema = try XCTUnwrap(outputFormat["schema"] as? [String: Any])
         XCTAssertEqual(try XCTUnwrap(jsonSchema["type"] as? String), "object")
         let properties = try XCTUnwrap(jsonSchema["properties"] as? [String: [String: Any]])

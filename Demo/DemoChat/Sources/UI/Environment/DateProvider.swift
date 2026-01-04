@@ -7,12 +7,12 @@
 
 import SwiftUI
 
-extension EnvironmentValues {
-    @Entry public var dateProviderValue: () -> Date = Date.init
+public extension EnvironmentValues {
+    @Entry var dateProviderValue: () -> Date = Date.init
 }
 
-extension View {
-    public func dateProviderValue(_ dateProviderValue: @escaping () -> Date) -> some View {
+public extension View {
+    func dateProviderValue(_ dateProviderValue: @escaping () -> Date) -> some View {
         environment(\.dateProviderValue, dateProviderValue)
     }
 }

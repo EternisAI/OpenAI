@@ -1,5 +1,5 @@
 //
-//  ThreadsRunsQuery.swift
+//  ThreadRunQuery.swift
 //
 //
 //  Created by Brent Whitman on 2024-01-29.
@@ -8,7 +8,6 @@
 import Foundation
 
 public struct ThreadRunQuery: Equatable, Codable, Sendable {
-    
     public let assistantId: String
     public let thread: ThreadsQuery
     public let model: Model?

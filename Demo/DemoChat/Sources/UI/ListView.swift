@@ -10,7 +10,7 @@ import SwiftUI
 struct ListView: View {
     @Binding var conversations: [Conversation]
     @Binding var selectedConversationId: Conversation.ID?
-    
+
     var body: some View {
         List(
             $conversations,
@@ -22,23 +22,19 @@ struct ListView: View {
                     convoContent
                 )
                 .lineLimit(2)
-            }
-            else {
+            } else {
                 if conversation.type == .assistant {
                     Text(
                         "New Assistant"
                     )
                     .lineLimit(2)
-                }
-                else {
+                } else {
                     Text(
                         "New Conversation"
                     )
                     .lineLimit(2)
                 }
             }
-
-
         }
         .navigationTitle("Conversations")
     }

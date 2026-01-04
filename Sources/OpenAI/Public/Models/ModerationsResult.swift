@@ -1,6 +1,6 @@
 //
 //  ModerationsResult.swift
-//  
+//
 //
 //  Created by Aled Samuel on 10/04/2023.
 //
@@ -8,11 +8,8 @@
 import Foundation
 
 public struct ModerationsResult: Codable, Equatable, Sendable {
-    
     public struct Moderation: Codable, Equatable, Sendable {
-        
         public struct Categories: Codable, Equatable, Sequence, Sendable {
-
             /// Content that expresses, incites, or promotes harassing language towards any target.
             public let harassment: Bool
             /// Harassment content that also includes violence or serious harm towards any target.
@@ -51,14 +48,13 @@ public struct ModerationsResult: Codable, Equatable, Sendable {
             }
 
             public func makeIterator() -> IndexingIterator<[(String, Bool)]> {
-                return Mirror(reflecting: self).children.enumerated().map { (index, element) in
-                    return (CodingKeys.allCases[index].stringValue, element.value) as! (String, Bool)
+                return Mirror(reflecting: self).children.enumerated().map { index, element in
+                    (CodingKeys.allCases[index].stringValue, element.value) as! (String, Bool)
                 }.makeIterator()
             }
         }
 
         public struct CategoryScores: Codable, Equatable, Sequence, Sendable {
-
             /// Content that expresses, incites, or promotes harassing language towards any target.
             public let harassment: Double
             /// Harassment content that also includes violence or serious harm towards any target.
@@ -97,8 +93,8 @@ public struct ModerationsResult: Codable, Equatable, Sendable {
             }
 
             public func makeIterator() -> IndexingIterator<[(String, Bool)]> {
-                return Mirror(reflecting: self).children.enumerated().map { (index, element) in
-                    return (CodingKeys.allCases[index].stringValue, element.value) as! (String, Bool)
+                return Mirror(reflecting: self).children.enumerated().map { index, element in
+                    (CodingKeys.allCases[index].stringValue, element.value) as! (String, Bool)
                 }.makeIterator()
             }
         }

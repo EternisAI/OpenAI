@@ -8,12 +8,12 @@
 import Foundation
 
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 protocol URLSessionDelegateProtocol: Sendable { // Sendable to make a better match with URLSessionDelegate, it's sendable too
     func urlSession(_ session: URLSessionProtocol, task: URLSessionTaskProtocol, didCompleteWithError error: Error?)
-    
+
     func urlSession(
         _ session: URLSession,
         didReceive challenge: URLAuthenticationChallenge,
@@ -23,7 +23,7 @@ protocol URLSessionDelegateProtocol: Sendable { // Sendable to make a better mat
 
 protocol URLSessionDataDelegateProtocol: URLSessionDelegateProtocol {
     func urlSession(_ session: URLSessionProtocol, dataTask: URLSessionDataTaskProtocol, didReceive data: Data)
-    
+
     func urlSession(
         _ session: URLSessionProtocol,
         dataTask: URLSessionDataTaskProtocol,

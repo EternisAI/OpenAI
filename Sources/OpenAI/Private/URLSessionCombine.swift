@@ -8,26 +8,25 @@
 import Foundation
 
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 #if canImport(Combine)
-import Combine
+    import Combine
 
-protocol URLSessionCombine {
-    func dataTaskPublisher(for request: URLRequest) -> AnyPublisher<(data: Data, response: URLResponse), URLError>
-}
-
-extension URLSession: URLSessionCombine {
-    func dataTaskPublisher(for request: URLRequest) -> AnyPublisher<(data: Data, response: URLResponse), URLError> {
-        let typedPublisher: URLSession.DataTaskPublisher = dataTaskPublisher(for: request)
-        return typedPublisher.eraseToAnyPublisher()
+    protocol URLSessionCombine {
+        func dataTaskPublisher(for request: URLRequest) -> AnyPublisher<(data: Data, response: URLResponse), URLError>
     }
-}
+
+    extension URLSession: URLSessionCombine {
+        func dataTaskPublisher(for request: URLRequest) -> AnyPublisher<(data: Data, response: URLResponse), URLError> {
+            let typedPublisher: URLSession.DataTaskPublisher = dataTaskPublisher(for: request)
+            return typedPublisher.eraseToAnyPublisher()
+        }
+    }
 
 #else
-protocol URLSessionCombine {
-}
+    protocol URLSessionCombine {}
 
-extension URLSession: URLSessionCombine {}
+    extension URLSession: URLSessionCombine {}
 #endif

@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  AudioTranscriptionVerboseResult.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 10.07.2025.

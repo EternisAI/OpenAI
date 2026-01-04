@@ -5,28 +5,27 @@
 //  Created by Oleksii Nezhyborets on 01.07.2025.
 //
 
-
 import Foundation
 
 indirect enum PropertyValue: Codable, Hashable, Sendable {
     enum SimpleType: String, Codable {
         case string, integer, number, boolean
     }
-    
+
     enum ComplexType: String, Codable {
         case object, array, date
     }
-    
+
     enum SpecialType: String, Codable {
         case null
     }
-    
+
     case simple(SimpleType, isOptional: Bool)
     case date(isOptional: Bool)
     case `enum`(cases: [String], isOptional: Bool)
     case object([String: PropertyValue], isOptional: Bool)
     case array(PropertyValue, isOptional: Bool)
-    
+
     enum CodingKeys: String, CodingKey {
         case type
         case description
@@ -36,7 +35,7 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
         case required
         case `enum`
     }
-    
+
     enum ValueType: String, Codable {
         case string
         case date
@@ -46,32 +45,32 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
         case object
         case array
     }
-    
+
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        
+
         switch self {
-        case .simple(let type, let isOptional):
+        case let .simple(type, isOptional):
             if isOptional {
                 try container.encode([type.rawValue, SpecialType.null.rawValue], forKey: .type)
             } else {
                 try container.encode(type.rawValue, forKey: .type)
             }
-        case .date(let isOptional):
+        case let .date(isOptional):
             if isOptional {
                 try container.encode([SimpleType.string.rawValue, SpecialType.null.rawValue], forKey: .type)
             } else {
                 try container.encode(SimpleType.string.rawValue, forKey: .type)
             }
             try container.encode("String that represents a date formatted in iso8601", forKey: .description)
-        case .enum(let cases, let isOptional):
+        case let .enum(cases, isOptional):
             if isOptional {
                 try container.encode([SimpleType.string.rawValue, SpecialType.null.rawValue], forKey: .type)
             } else {
                 try container.encode(SimpleType.string.rawValue, forKey: .type)
             }
             try container.encode(cases, forKey: .enum)
-        case .object(let object, let isOptional):
+        case let .object(object, isOptional):
             if isOptional {
                 try container.encode([ComplexType.object.rawValue, SpecialType.null.rawValue], forKey: .type)
             } else {
@@ -79,9 +78,9 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
             }
             try container.encode(false, forKey: .additionalProperties)
             try container.encode(object, forKey: .properties)
-            let fields = object.map { key, value in key }
+            let fields = object.map { key, _ in key }
             try container.encode(fields, forKey: .required)
-        case .array(let items, let isOptional):
+        case let .array(items, isOptional):
             if isOptional {
                 try container.encode([ComplexType.array.rawValue, SpecialType.null.rawValue], forKey: .type)
             } else {
@@ -90,11 +89,11 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
             try container.encode(items, forKey: .items)
         }
     }
-    
+
     init(from value: Any) throws {
         let mirror = Mirror(reflecting: value)
         let isOptional = mirror.displayStyle == .optional
-        
+
         switch value {
         case _ as String:
             self = .simple(.string, isOptional: isOptional)
@@ -112,7 +111,6 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
             self = .date(isOptional: isOptional)
             return
         default:
-            
             var unwrappedMirror: Mirror!
             if isOptional {
                 guard let child = mirror.children.first else {
@@ -122,11 +120,9 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
             } else {
                 unwrappedMirror = mirror
             }
-            
+
             if let displayStyle = unwrappedMirror.displayStyle {
-                
                 switch displayStyle {
-                    
                 case .struct, .class:
                     var dict = [String: PropertyValue]()
                     for child in unwrappedMirror.children {
@@ -134,15 +130,15 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
                     }
                     self = .object(dict, isOptional: isOptional)
                     return
-                    
+
                 case .collection:
                     if let child = unwrappedMirror.children.first {
-                        self = .array(try Self(from: child.value), isOptional: isOptional)
+                        self = try .array(Self(from: child.value), isOptional: isOptional)
                         return
                     } else {
                         throw JSONSchemaConvertationError.typeUnsupported
                     }
-                    
+
                 case .enum:
                     if let structuredEnum = value as? any JSONSchemaEnumConvertible {
                         self = .enum(cases: structuredEnum.caseNames, isOptional: isOptional)
@@ -150,7 +146,7 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
                     } else {
                         throw JSONSchemaConvertationError.enumsConformance
                     }
-                    
+
                 default:
                     throw JSONSchemaConvertationError.typeUnsupported
                 }
@@ -158,11 +154,10 @@ indirect enum PropertyValue: Codable, Hashable, Sendable {
             throw JSONSchemaConvertationError.typeUnsupported
         }
     }
-    
-    
+
     /// A formal initializer reqluired for the inherited Decodable conformance.
     /// This type is never returned from the server and is never decoded into.
-    init(from decoder: Decoder) throws {
+    init(from _: Decoder) throws {
         self = .simple(.boolean, isOptional: false)
     }
 }

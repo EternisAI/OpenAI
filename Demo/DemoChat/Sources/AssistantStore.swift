@@ -1,12 +1,12 @@
 //
-//  ChatStore.swift
+//  AssistantStore.swift
 //  DemoChat
 //
 //  Created by Sihao Lu on 3/25/23.
 //
 
-import Foundation
 import Combine
+import Foundation
 import OpenAI
 
 public final class AssistantStore: ObservableObject {
@@ -34,13 +34,13 @@ public final class AssistantStore: ObservableObject {
             } else {
                 nil
             }
-            
+
             let tools = createToolsArray(codeInterpreter: codeInterpreter, fileSearch: fileSearch, functions: functions)
-            let query = AssistantsQuery(model: Model.gpt4_o_mini, name: name, description: description, instructions: instructions, tools:tools, toolResources: toolResources)
+            let query = AssistantsQuery(model: Model.gpt4_o_mini, name: name, description: description, instructions: instructions, tools: tools, toolResources: toolResources)
             let response = try await openAIClient.assistantCreate(query: query)
-            
+
             // Refresh assistants with one just created (or modified)
-            let _ = await getAssistants()
+            _ = await getAssistants()
 
             // Returns assistantId
             return response.id
@@ -60,9 +60,9 @@ public final class AssistantStore: ObservableObject {
             } else {
                 nil
             }
-            
+
             let tools = createToolsArray(codeInterpreter: codeInterpreter, fileSearch: fileSearch, functions: functions)
-            let query = AssistantsQuery(model: Model.gpt4_o_mini, name: name, description: description, instructions: instructions, tools:tools, toolResources: toolResources)
+            let query = AssistantsQuery(model: Model.gpt4_o_mini, name: name, description: description, instructions: instructions, tools: tools, toolResources: toolResources)
             let response = try await openAIClient.assistantModify(query: query, assistantId: asstId)
 
             // Returns assistantId
@@ -76,7 +76,7 @@ public final class AssistantStore: ObservableObject {
     }
 
     @MainActor
-    func getAssistants(limit: Int = 20, after: String? = nil) async -> [Assistant] {
+    func getAssistants(limit _: Int = 20, after: String? = nil) async -> [Assistant] {
         do {
             let response = try await openAIClient.assistants(after: after)
 
@@ -99,8 +99,7 @@ public final class AssistantStore: ObservableObject {
             }
             if after == nil {
                 availableAssistants = assistants
-            }
-            else {
+            } else {
                 availableAssistants = availableAssistants + assistants
             }
             return assistants
@@ -119,15 +118,13 @@ public final class AssistantStore: ObservableObject {
     @MainActor
     func uploadFile(url: URL) async -> FilesResult? {
         do {
-
             let mimeType = url.mimeType()
 
             let fileData = try Data(contentsOf: url)
 
             let result = try await openAIClient.files(query: FilesQuery(purpose: "assistants", file: fileData, fileName: url.lastPathComponent, contentType: mimeType))
             return result
-        }
-        catch {
+        } catch {
             print("error = \(error)")
             return nil
         }

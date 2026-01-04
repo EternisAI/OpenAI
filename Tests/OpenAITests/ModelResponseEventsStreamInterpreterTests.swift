@@ -5,8 +5,8 @@
 //  Created by Oleksii Nezhyborets on 10.04.2025.
 //
 
-import XCTest
 @testable import OpenAI
+import XCTest
 
 @MainActor
 final class ModelResponseEventsStreamInterpreterTests: XCTestCase {
@@ -16,7 +16,7 @@ final class ModelResponseEventsStreamInterpreterTests: XCTestCase {
         let expectation = XCTestExpectation(description: "API Error callback received")
         var receivedError: Error?
 
-        interpreter.setCallbackClosures { result in
+        interpreter.setCallbackClosures { _ in
             // This closure is for successful results, which we don't expect here
             XCTFail("Unexpected successful result received")
         } onError: { apiError in
@@ -74,7 +74,7 @@ final class ModelResponseEventsStreamInterpreterTests: XCTestCase {
         }
 
         switch receivedEvent {
-        case .outputText(.delta(let deltaEvent)):
+        case let .outputText(.delta(deltaEvent)):
             XCTAssertEqual(deltaEvent.itemId, "msg_1")
             XCTAssertEqual(deltaEvent.outputIndex, 0)
             XCTAssertEqual(deltaEvent.contentIndex, 0)

@@ -8,8 +8,5 @@
 import Foundation
 
 public struct RunRetrieveQuery: Equatable, Codable {
-
-    public init() {
-
-    }
+    public init() {}
 }

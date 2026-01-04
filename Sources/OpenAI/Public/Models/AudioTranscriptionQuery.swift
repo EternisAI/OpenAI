@@ -1,6 +1,6 @@
 //
 //  AudioTranscriptionQuery.swift
-//  
+//
 //
 //  Created by Sergii Kryvoblotskyi on 02/04/2023.
 //
@@ -12,7 +12,6 @@ enum AudioTranscriptionError: DescribedError {
 }
 
 public struct AudioTranscriptionQuery: Codable, Streamable, Sendable {
-    
     public enum TimestampGranularities: String, Codable, Equatable, CaseIterable, Sendable {
         case word
         case segment
@@ -75,50 +74,49 @@ public struct AudioTranscriptionQuery: Codable, Streamable, Sendable {
         case wav
         case webm
 
-        var fileName: String { get {
+        var fileName: String {
             var fileName = "speech."
             switch self {
             case .mpga:
                 fileName += Self.mp3.rawValue
             default:
-                fileName += self.rawValue
+                fileName += rawValue
             }
 
             return fileName
-        }}
+        }
 
-        var contentType: String { get {
+        var contentType: String {
             var contentType = "audio/"
             switch self {
             case .mpga:
                 contentType += Self.mp3.rawValue
             default:
-                contentType += self.rawValue
+                contentType += rawValue
             }
 
             return contentType
-        }}
+        }
     }
 }
 
 extension AudioTranscriptionQuery: MultipartFormDataBodyEncodable {
-    
     func encode(boundary: String) -> Data {
         let bodyBuilder = MultipartFormDataBodyBuilder(
-            boundary: boundary, 
+            boundary: boundary,
             entries: [
-            .file(paramName: "file", fileName: fileType.fileName, fileData: file, contentType: fileType.contentType),
-            .string(paramName: "model", value: model),
-            .string(paramName: "prompt", value: prompt),
-            .string(paramName: "temperature", value: temperature),
-            .string(paramName: "language", value: language),
-            .string(paramName: "response_format", value: responseFormat?.rawValue),
-            .string(paramName: "stream", value: stream),
+                .file(paramName: "file", fileName: fileType.fileName, fileData: file, contentType: fileType.contentType),
+                .string(paramName: "model", value: model),
+                .string(paramName: "prompt", value: prompt),
+                .string(paramName: "temperature", value: temperature),
+                .string(paramName: "language", value: language),
+                .string(paramName: "response_format", value: responseFormat?.rawValue),
+                .string(paramName: "stream", value: stream),
             ]
-            + timestampGranularities.map({.string(paramName: "timestamp_granularities[]", value: $0)})
-            + include.map({.string(paramName: "include[]", value: $0)})
+                + timestampGranularities.map { .string(paramName: "timestamp_granularities[]", value: $0) }
+                + include.map { .string(paramName: "include[]", value: $0) }
         )
-        
+
         return bodyBuilder.build()
     }
 }

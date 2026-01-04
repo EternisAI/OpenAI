@@ -5,8 +5,8 @@
 //  Created by Brent Whitman on 2024-01-31.
 //
 
-import SwiftUI
 import OpenAI
+import SwiftUI
 
 struct FunctionView: View {
     @Environment(\.dismiss) var dismiss
@@ -16,7 +16,7 @@ struct FunctionView: View {
     @Binding var function: FunctionDeclaration?
     @State var isShowingAlert = false
     @State var alertMessage = ""
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -41,7 +41,7 @@ struct FunctionView: View {
                         guard !isShowingAlert else {
                             return
                         }
-                        
+
                         function = FunctionDeclaration(name: name, description: description, parameters: parameters)
                         dismiss()
                     }
@@ -52,7 +52,7 @@ struct FunctionView: View {
             }
         }
     }
-    
+
     private func validateParameters() -> JSONSchema? {
         guard !parameters.isEmpty, let parametersData = parameters.data(using: .utf8) else {
             return nil

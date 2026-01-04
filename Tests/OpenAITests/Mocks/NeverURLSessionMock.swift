@@ -9,37 +9,37 @@ import Foundation
 @testable import OpenAI
 
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 struct NeverURLSessionMock: URLSessionProtocol {
-    func dataTask(with request: URLRequest, completionHandler: @escaping @Sendable (Data?, URLResponse?, (any Error)?) -> Void) -> any URLSessionDataTaskProtocol {
+    func dataTask(with _: URLRequest, completionHandler _: @escaping @Sendable (Data?, URLResponse?, (any Error)?) -> Void) -> any URLSessionDataTaskProtocol {
         fatalError()
     }
-    
-    func dataTask(with request: URLRequest) -> any URLSessionDataTaskProtocol {
+
+    func dataTask(with _: URLRequest) -> any URLSessionDataTaskProtocol {
         fatalError()
     }
-    
-    func data(for request: URLRequest, delegate: (any URLSessionTaskDelegate)?) async throws -> (Data, URLResponse) {
+
+    func data(for _: URLRequest, delegate _: (any URLSessionTaskDelegate)?) async throws -> (Data, URLResponse) {
         fatalError()
     }
-    
+
     func invalidateAndCancel() {
         fatalError()
     }
-    
+
     func finishTasksAndInvalidate() {
         fatalError()
     }
 }
 
 #if canImport(Combine)
-import Combine
-    
-extension NeverURLSessionMock {
-    func dataTaskPublisher(for request: URLRequest) -> AnyPublisher<(data: Data, response: URLResponse), URLError> {
-        fatalError()
+    import Combine
+
+    extension NeverURLSessionMock {
+        func dataTaskPublisher(for _: URLRequest) -> AnyPublisher<(data: Data, response: URLResponse), URLError> {
+            fatalError()
+        }
     }
-}
 #endif

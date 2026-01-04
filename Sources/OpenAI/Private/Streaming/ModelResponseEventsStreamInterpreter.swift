@@ -13,17 +13,17 @@ final class ModelResponseEventsStreamInterpreter: @unchecked Sendable, StreamInt
     private var onEventDispatched: ((ResponseStreamEvent) -> Void)?
     private var onError: ((Error) -> Void)?
     private let decoder = JSONDecoder()
-    
+
     enum InterpreterError: DescribedError {
         case unknownEventType(String)
     }
-    
-    init () {
+
+    init() {
         parser.setCallbackClosures { [weak self] event in
             guard let self else {
                 return
             }
-            
+
             do {
                 try self.processEvent(event)
             } catch {
@@ -33,7 +33,7 @@ final class ModelResponseEventsStreamInterpreter: @unchecked Sendable, StreamInt
             self?.processError(error)
         }
     }
-    
+
     /// Sets closures an instance of type. Not thread safe.
     ///
     /// - Parameters:
@@ -43,17 +43,17 @@ final class ModelResponseEventsStreamInterpreter: @unchecked Sendable, StreamInt
         self.onEventDispatched = onEventDispatched
         self.onError = onError
     }
-    
+
     func processData(_ data: Data) {
         let decoder = JSONDecoder()
         if let decoded = JSONResponseErrorDecoder(decoder: decoder).decodeErrorResponse(data: data) {
             onError?(decoded)
             return
         }
-        
+
         parser.processData(data: data)
     }
-    
+
     private func processEvent(_ event: ServerSentEventsStreamParser.Event) throws {
         let finalEvent = event.fixMappingError()
         var eventType = finalEvent.eventType
@@ -61,14 +61,15 @@ final class ModelResponseEventsStreamInterpreter: @unchecked Sendable, StreamInt
         /// If the SSE `event` property is not specified by the provider service, our parser defaults it to "message" which is not a valid model response type.
         /// In this case we check the `data.type` property for a valid model response type.
         if eventType == "message" || eventType.isEmpty,
-           let payloadEventType = finalEvent.getPayloadType() {
+           let payloadEventType = finalEvent.getPayloadType()
+        {
             eventType = payloadEventType
         }
 
         guard let modelResponseEventType = ModelResponseStreamEventType(rawValue: eventType) else {
             throw InterpreterError.unknownEventType(eventType)
         }
-        
+
         let responseStreamEvent = try responseStreamEvent(modelResponseEventType: modelResponseEventType, data: finalEvent.data)
         onEventDispatched?(responseStreamEvent)
     }
@@ -76,142 +77,141 @@ final class ModelResponseEventsStreamInterpreter: @unchecked Sendable, StreamInt
     private func processError(_ error: Error) {
         onError?(error)
     }
-    
+
     private typealias Schemas = Components.Schemas
-    
+
     private func responseStreamEvent(
         modelResponseEventType: ModelResponseStreamEventType,
         data: Data
     ) throws -> ResponseStreamEvent {
         switch modelResponseEventType {
         case .responseCreated:
-                .created(try decode(data: data))
+            try .created(decode(data: data))
         case .responseInProgress:
-                .inProgress(try decode(data: data))
+            try .inProgress(decode(data: data))
         case .responseCompleted:
-                .completed(try decode(data: data))
+            try .completed(decode(data: data))
         case .responseFailed:
-                .failed(try decode(data: data))
+            try .failed(decode(data: data))
         case .responseIncomplete:
-                .incomplete(try decode(data: data))
+            try .incomplete(decode(data: data))
         case .responseOutputItemAdded:
-                .outputItem(.added(try decode(data: data)))
+            try .outputItem(.added(decode(data: data)))
         case .responseOutputItemDone:
-                .outputItem(.done(try decode(data: data)))
+            try .outputItem(.done(decode(data: data)))
         case .responseContentPartAdded:
-                .contentPart(.added(try decode(data: data)))
+            try .contentPart(.added(decode(data: data)))
         case .responseContentPartDone:
-                .contentPart(.done(try decode(data: data)))
+            try .contentPart(.done(decode(data: data)))
         case .responseOutputTextDelta:
-                .outputText(.delta(try decode(data: data)))
+            try .outputText(.delta(decode(data: data)))
         case .responseOutputTextDone:
-                .outputText(.done(try decode(data: data)))
+            try .outputText(.done(decode(data: data)))
         case .responseRefusalDelta:
-                .refusal(.delta(try decode(data: data)))
+            try .refusal(.delta(decode(data: data)))
         case .responseRefusalDone:
-                .refusal(.done(try decode(data: data)))
+            try .refusal(.done(decode(data: data)))
         case .responseFunctionCallArgumentsDelta:
-                .functionCallArguments(.delta(try decode(data: data)))
+            try .functionCallArguments(.delta(decode(data: data)))
         case .responseFunctionCallArgumentsDone:
-                .functionCallArguments(.done(try decode(data: data)))
+            try .functionCallArguments(.done(decode(data: data)))
         case .responseFileSearchCallInProgress:
-                .fileSearchCall(.inProgress(try decode(data: data)))
+            try .fileSearchCall(.inProgress(decode(data: data)))
         case .responseFileSearchCallSearching:
-                .fileSearchCall(.searching(try decode(data: data)))
+            try .fileSearchCall(.searching(decode(data: data)))
         case .responseFileSearchCallCompleted:
-                .fileSearchCall(.completed(try decode(data: data)))
+            try .fileSearchCall(.completed(decode(data: data)))
         case .responseWebSearchCallInProgress:
-                .webSearchCall(.inProgress(try decode(data: data)))
+            try .webSearchCall(.inProgress(decode(data: data)))
         case .responseWebSearchCallSearching:
-                .webSearchCall(.searching(try decode(data: data)))
+            try .webSearchCall(.searching(decode(data: data)))
         case .responseWebSearchCallCompleted:
-                .webSearchCall(.completed(try decode(data: data)))
+            try .webSearchCall(.completed(decode(data: data)))
         case .responseReasoningSummaryPartAdded:
-                .reasoningSummaryPart(.added(try decode(data: data)))
+            try .reasoningSummaryPart(.added(decode(data: data)))
         case .responseReasoningSummaryPartDone:
-                .reasoningSummaryPart(.done(try decode(data: data)))
+            try .reasoningSummaryPart(.done(decode(data: data)))
         case .responseReasoningSummaryTextDelta:
-                .reasoningSummaryText(.delta(try decode(data: data)))
+            try .reasoningSummaryText(.delta(decode(data: data)))
         case .responseReasoningSummaryTextDone:
-                .reasoningSummaryText(.done(try decode(data: data)))
+            try .reasoningSummaryText(.done(decode(data: data)))
         case .responseImageGenerationCallCompleted:
-                .imageGenerationCall(.completed(try decode(data: data)))
+            try .imageGenerationCall(.completed(decode(data: data)))
         case .responseImageGenerationCallGenerating:
-                .imageGenerationCall(.generating(try decode(data: data)))
+            try .imageGenerationCall(.generating(decode(data: data)))
         case .responseImageGenerationCallInProgress:
-                .imageGenerationCall(.inProgress(try decode(data: data)))
+            try .imageGenerationCall(.inProgress(decode(data: data)))
         case .responseImageGenerationCallPartialImage:
-                .imageGenerationCall(.partialImage(try decode(data: data)))
+            try .imageGenerationCall(.partialImage(decode(data: data)))
         case .responseMcpCallArgumentsDelta:
-                .mcpCallArguments(.delta(try decode(data: data)))
+            try .mcpCallArguments(.delta(decode(data: data)))
         case .responseMcpCallArgumentsDone:
-                .mcpCallArguments(.done(try decode(data: data)))
+            try .mcpCallArguments(.done(decode(data: data)))
         case .responseMcpCallCompleted:
-                .mcpCall(.completed(try decode(data: data)))
+            try .mcpCall(.completed(decode(data: data)))
         case .responseMcpCallFailed:
-                .mcpCall(.failed(try decode(data: data)))
+            try .mcpCall(.failed(decode(data: data)))
         case .responseMcpCallInProgress:
-                .mcpCall(.inProgress(try decode(data: data)))
+            try .mcpCall(.inProgress(decode(data: data)))
         case .responseMcpListToolsCompleted:
-                .mcpListTools(.completed(try decode(data: data)))
+            try .mcpListTools(.completed(decode(data: data)))
         case .responseMcpListToolsFailed:
-                .mcpListTools(.failed(try decode(data: data)))
+            try .mcpListTools(.failed(decode(data: data)))
         case .responseMcpListToolsInProgress:
-                .mcpListTools(.inProgress(try decode(data: data)))
+            try .mcpListTools(.inProgress(decode(data: data)))
         case .responseQueued:
-                .queued(try decode(data: data))
+            try .queued(decode(data: data))
         case .responseReasoningDelta:
-                .reasoning(.delta(try decode(data: data)))
+            try .reasoning(.delta(decode(data: data)))
         case .responseReasoningDone:
-                .reasoning(.done(try decode(data: data)))
+            try .reasoning(.done(decode(data: data)))
         case .responseReasoningSummaryDelta:
-                .reasoningSummary(.delta(try decode(data: data)))
+            try .reasoningSummary(.delta(decode(data: data)))
         case .responseReasoningSummaryDone:
-                .reasoningSummary(.done(try decode(data: data)))
+            try .reasoningSummary(.done(decode(data: data)))
         case .responseOutputTextAnnotationAdded:
-                .outputTextAnnotation(.added(try decode(data: data)))
+            try .outputTextAnnotation(.added(decode(data: data)))
         case .responseAudioDelta:
             // Audio, AudioTranscript and CodeInterpreter events are not part of API Reference at the moment
             // But they are present in code generated from OpenAPI spec, so we also include it
-                .audio(.delta(try decode(data: data)))
+            try .audio(.delta(decode(data: data)))
         case .responseAudioDone:
-                .audio(.done(try decode(data: data)))
+            try .audio(.done(decode(data: data)))
         case .responseAudioTranscriptDelta:
-                .audioTranscript(.delta(try decode(data: data)))
+            try .audioTranscript(.delta(decode(data: data)))
         case .responseAudioTranscriptDone:
-                .audioTranscript(.done(try decode(data: data)))
+            try .audioTranscript(.done(decode(data: data)))
         case .responseCodeInterpreterCallCodeDelta:
-                .codeInterpreterCall(
-                    .code(
-                        .delta(
-                            try decode(data: data)
-                        )
+            try .codeInterpreterCall(
+                .code(
+                    .delta(
+                        decode(data: data)
                     )
                 )
+            )
         case .responseCodeInterpreterCallCodeDone:
-                .codeInterpreterCall(
-                    .code(
-                        .done(try decode(data: data))
-                    )
+            try .codeInterpreterCall(
+                .code(
+                    .done(decode(data: data))
                 )
+            )
         case .responseCodeInterpreterCallInProgress:
-                .codeInterpreterCall(.inProgress(try decode(data: data)))
+            try .codeInterpreterCall(.inProgress(decode(data: data)))
         case .responseCodeInterpreterCallInterpreting:
-                .codeInterpreterCall(.interpreting(try decode(data: data)))
+            try .codeInterpreterCall(.interpreting(decode(data: data)))
         case .responseCodeInterpreterCallCompleted:
-                .codeInterpreterCall(.completed(try decode(data: data)))
+            try .codeInterpreterCall(.completed(decode(data: data)))
         case .error:
-                .error(try decode(data: data))
+            try .error(decode(data: data))
         }
     }
-    
+
     private func decode<T: Codable>(data: Data) throws -> T {
         try decoder.decode(T.self, from: data)
     }
 }
 
 private extension ServerSentEventsStreamParser.Event {
-
     // Remove when they have fixed (unified)!
     //
     // By looking at [API Reference](https://platform.openai.com/docs/api-reference/responses-streaming/response/output_text_annotation/added)
@@ -221,23 +221,23 @@ private extension ServerSentEventsStreamParser.Event {
         let incorrectEventType = "response.output_text.annotation.added"
         let correctEventType = "response.output_text_annotation.added"
 
-        guard self.eventType == incorrectEventType || self.getPayloadType() == incorrectEventType else {
+        guard eventType == incorrectEventType || getPayloadType() == incorrectEventType else {
             return self
         }
 
-        let fixedDataString = self.decodedData.replacingOccurrences(of: incorrectEventType, with: correctEventType)
+        let fixedDataString = decodedData.replacingOccurrences(of: incorrectEventType, with: correctEventType)
         return .init(
-            id: self.id,
-            data: fixedDataString.data(using: .utf8) ?? self.data,
+            id: id,
+            data: fixedDataString.data(using: .utf8) ?? data,
             decodedData: fixedDataString,
             eventType: correctEventType,
-            retry: self.retry
+            retry: retry
         )
     }
 
     struct TypeEnvelope: Decodable { let type: String }
 
     func getPayloadType() -> String? {
-        try? JSONDecoder().decode(TypeEnvelope.self, from: self.data).type
+        try? JSONDecoder().decode(TypeEnvelope.self, from: data).type
     }
 }

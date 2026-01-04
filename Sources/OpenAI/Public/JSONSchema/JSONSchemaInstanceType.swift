@@ -16,14 +16,14 @@ public enum JSONSchemaInstanceType: Codable, Hashable, Sendable, JSONDocument {
     case number
     case null
     case types([String])
-    
+
     private enum CodingKeys: String {
         case integer, string, boolean, array, object, number, null, types
     }
-    
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
-        
+
         if let single = try? container.decode(String.self) {
             switch single {
             case "integer": self = .integer
@@ -42,10 +42,10 @@ public enum JSONSchemaInstanceType: Codable, Hashable, Sendable, JSONDocument {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "InstanceType must be a string or array of strings")
         }
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
-        
+
         switch self {
         case .integer: try container.encode("integer")
         case .string: try container.encode("string")
@@ -54,7 +54,7 @@ public enum JSONSchemaInstanceType: Codable, Hashable, Sendable, JSONDocument {
         case .object: try container.encode("object")
         case .number: try container.encode("number")
         case .null: try container.encode("null")
-        case .types(let types): try container.encode(types)
+        case let .types(types): try container.encode(types)
         }
     }
 }

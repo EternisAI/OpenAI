@@ -9,11 +9,11 @@ import SwiftUI
 
 public struct ImageView: View {
     @ObservedObject var store: ImageStore
-    
+
     public init(store: ImageStore) {
         self.store = store
     }
-    
+
     public var body: some View {
         NavigationStack {
             List {
@@ -21,7 +21,6 @@ public struct ImageView: View {
                 NavigationLink("Create Image Edit", destination: ImageEditView(store: store))
                 NavigationLink("Create Image Variation", destination: ImageVariationView(store: store))
                     .disabled(true)
-                
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Image")
@@ -31,16 +30,14 @@ public struct ImageView: View {
 
 public struct ImageVariationView: View {
     @ObservedObject var store: ImageStore
-    
+
     public init(store: ImageStore) {
         self.store = store
     }
-    
+
     public var body: some View {
-        List {
-            
-        }
-        .listStyle(.insetGrouped)
-        .navigationTitle("Create Image Variation")
+        List {}
+            .listStyle(.insetGrouped)
+            .navigationTitle("Create Image Variation")
     }
 }

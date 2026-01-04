@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  MockStreamingSessionFactory.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 10.03.2025.
@@ -9,19 +9,19 @@ import Foundation
 @testable import OpenAI
 
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 class MockStreamingSessionFactory: StreamingSessionFactory, @unchecked Sendable {
     var urlSessionFactory = MockURLSessionFactory()
     var executionSerializer = NoDispatchExecutionSerializer()
-    
+
     func makeServerSentEventsStreamingSession<ResultType>(
         urlRequest: URLRequest,
         onReceiveContent: @Sendable @escaping (StreamingSession<ServerSentEventsStreamInterpreter<ResultType>>, ResultType) -> Void,
         onProcessingError: @Sendable @escaping (StreamingSession<ServerSentEventsStreamInterpreter<ResultType>>, any Error) -> Void,
         onComplete: @Sendable @escaping (StreamingSession<ServerSentEventsStreamInterpreter<ResultType>>, (any Error)?) -> Void
-    ) -> StreamingSession<ServerSentEventsStreamInterpreter<ResultType>> where ResultType : Decodable, ResultType : Encodable, ResultType : Sendable {
+    ) -> StreamingSession<ServerSentEventsStreamInterpreter<ResultType>> where ResultType: Decodable, ResultType: Encodable, ResultType: Sendable {
         .init(
             urlSessionFactory: urlSessionFactory,
             urlRequest: urlRequest,
@@ -34,7 +34,7 @@ class MockStreamingSessionFactory: StreamingSessionFactory, @unchecked Sendable 
             onComplete: onComplete
         )
     }
-    
+
     func makeAudioSpeechStreamingSession(
         urlRequest: URLRequest,
         onReceiveContent: @Sendable @escaping (StreamingSession<AudioSpeechStreamInterpreter>, AudioSpeechResult) -> Void,
@@ -53,7 +53,7 @@ class MockStreamingSessionFactory: StreamingSessionFactory, @unchecked Sendable 
             onComplete: onComplete
         )
     }
-    
+
     func makeModelResponseStreamingSession(
         urlRequest: URLRequest,
         onReceiveContent: @Sendable @escaping (StreamingSession<ModelResponseEventsStreamInterpreter>, ResponseStreamEvent) -> Void,
@@ -73,5 +73,3 @@ class MockStreamingSessionFactory: StreamingSessionFactory, @unchecked Sendable 
         )
     }
 }
-
-

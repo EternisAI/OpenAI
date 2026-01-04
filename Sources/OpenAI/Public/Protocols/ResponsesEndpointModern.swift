@@ -6,7 +6,7 @@
 //
 
 #if canImport(Combine)
-public protocol ResponsesEndpointModern: ResponsesEndpointAsync, ResponsesEndpointCombine {}
+    public protocol ResponsesEndpointModern: ResponsesEndpointAsync, ResponsesEndpointCombine {}
 #else
-public protocol ResponsesEndpointModern: ResponsesEndpointAsync {}
+    public protocol ResponsesEndpointModern: ResponsesEndpointAsync {}
 #endif

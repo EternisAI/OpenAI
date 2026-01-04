@@ -11,13 +11,13 @@ public struct MiscView: View {
     @ObservedObject var store: MiscStore
     @ObservedObject var chatStore: ChatStore
     @ObservedObject var assistantStore: AssistantStore
-    
+
     public init(store: MiscStore, chatStore: ChatStore, assistantStore: AssistantStore) {
         self.store = store
         self.chatStore = chatStore
         self.assistantStore = assistantStore
     }
-    
+
     public var body: some View {
         NavigationStack {
             List {

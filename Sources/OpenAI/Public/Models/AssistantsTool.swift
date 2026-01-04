@@ -1,6 +1,6 @@
 //
 //  AssistantsTool.swift
-//  
+//
 //
 //  Created by Brent Whitman on 2024-01-29.
 //
@@ -17,12 +17,12 @@ public enum AssistantsTool: Codable, Equatable, Sendable {
     case function(FunctionDeclaration)
     /// File Search augments the Assistant with knowledge from outside its model, such as proprietary product information or documents provided by your users.
     case fileSearch
-    
+
     enum CodingKeys: String, CodingKey {
         case type
         case function
     }
-    
+
     fileprivate var rawValue: String {
         switch self {
         case .codeInterpreter:
@@ -33,11 +33,11 @@ public enum AssistantsTool: Codable, Equatable, Sendable {
             return "file_search"
         }
     }
-    
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let toolTypeString = try container.decode(String.self, forKey: .type)
-        
+
         switch toolTypeString {
         case "code_interpreter":
             self = .codeInterpreter
@@ -50,7 +50,7 @@ public enum AssistantsTool: Codable, Equatable, Sendable {
             throw DecodingError.dataCorruptedError(forKey: .type, in: container, debugDescription: "Invalid tool type")
         }
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(rawValue, forKey: .type)

@@ -14,8 +14,8 @@ extension UIImage {
     ///   - maxShortSide: Maximum allowed length for the shorter side (default: 768).
     /// - Returns: Resized UIImage or self if no resizing needed.
     func resizedToFit(maxLongSide: CGFloat = 2000, maxShortSide: CGFloat = 768) -> UIImage {
-        let width = self.size.width
-        let height = self.size.height
+        let width = size.width
+        let height = size.height
 
         let longSide = max(width, height)
         let shortSide = min(width, height)

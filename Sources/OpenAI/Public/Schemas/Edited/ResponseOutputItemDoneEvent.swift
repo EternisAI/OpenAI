@@ -28,7 +28,7 @@ public struct ResponseOutputItemDoneEvent: Codable, Hashable, Sendable {
         self.outputIndex = outputIndex
         self.item = item
     }
-    
+
     public enum CodingKeys: String, CodingKey {
         case type
         case outputIndex = "output_index"

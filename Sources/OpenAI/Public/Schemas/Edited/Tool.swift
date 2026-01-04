@@ -11,7 +11,7 @@
 /// When editing the list of tool - also check OutputItem type if the list of tool calls should be updated
 @frozen public enum Tool: Codable, Hashable, Sendable {
     public typealias Schemas = Components.Schemas
-    
+
     /// A tool that searches for relevant content from uploaded files.
     /// Learn more about the [file search tool](/docs/guides/tools-file-search).
     case fileSearchTool(Schemas.FileSearchTool)
@@ -33,53 +33,53 @@
     case imageGenerationTool(Schemas.ImageGenTool)
     /// A tool that allows the model to execute shell commands in a local environment.
     case localShellTool(Schemas.LocalShellTool)
-    
+
     public init(from decoder: any Decoder) throws {
         var errors: [any Error] = []
         do {
-            self = .fileSearchTool(try .init(from: decoder))
+            self = try .fileSearchTool(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .functionTool(try .init(from: decoder))
+            self = try .functionTool(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .computerTool(try .init(from: decoder))
+            self = try .computerTool(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .webSearchTool(try .init(from: decoder))
+            self = try .webSearchTool(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .mcpTool(try .init(from: decoder))
+            self = try .mcpTool(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .codeInterpreter(try .init(from: decoder))
+            self = try .codeInterpreter(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .imageGenerationTool(try .init(from: decoder))
+            self = try .imageGenerationTool(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .localShellTool(try .init(from: decoder))
+            self = try .localShellTool(.init(from: decoder))
             return
         } catch {
             errors.append(error)
@@ -90,6 +90,7 @@
             errors: errors
         )
     }
+
     public func encode(to encoder: any Encoder) throws {
         switch self {
         case let .fileSearchTool(value):

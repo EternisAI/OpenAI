@@ -9,7 +9,7 @@ import Foundation
 
 struct JSONResponseErrorDecoder {
     let decoder: JSONDecoder
-    
+
     func decodeErrorResponse(data: Data) -> (any ErrorResponse)? {
         if let decoded = try? decoder.decode(APIErrorResponse.self, from: data) {
             return decoded

@@ -7,12 +7,12 @@
 
 import SwiftUI
 
-extension EnvironmentValues {
-    @Entry public var idProviderValue: () -> String = { UUID().uuidString }
+public extension EnvironmentValues {
+    @Entry var idProviderValue: () -> String = { UUID().uuidString }
 }
 
-extension View {
-    public func idProviderValue(_ idProviderValue: @escaping () -> String) -> some View {
+public extension View {
+    func idProviderValue(_ idProviderValue: @escaping () -> String) -> some View {
         environment(\.idProviderValue, idProviderValue)
     }
 }

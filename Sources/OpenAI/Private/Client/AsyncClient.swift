@@ -7,7 +7,7 @@
 
 import Foundation
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 actor AsyncClient {
@@ -16,7 +16,7 @@ actor AsyncClient {
     private let session: URLSessionProtocol
     private let dataTaskFactory: DataTaskFactory
     private let responseHandler: URLResponseHandler
-    
+
     init(
         configuration: OpenAI.Configuration,
         session: URLSessionProtocol,
@@ -30,7 +30,7 @@ actor AsyncClient {
         self.dataTaskFactory = dataTaskFactory
         self.responseHandler = responseHandler
     }
-    
+
     func performRequest<ResultType: Codable & Sendable>(request: any URLRequestBuildable) async throws -> ResultType {
         let urlRequest = try request.build(configuration: configuration)
         let interceptedRequest = middlewares.reduce(urlRequest) { current, middleware in
@@ -43,13 +43,13 @@ actor AsyncClient {
         } else {
             let dataTaskStore = URLSessionDataTaskStore()
             return try await withTaskCancellationHandler {
-                return try await withCheckedThrowingContinuation { continuation in
+                try await withCheckedThrowingContinuation { continuation in
                     let dataTask = self.makeDataTask(forRequest: interceptedRequest) { (result: Result<ResultType, Error>) in
                         continuation.resume(with: result)
                     }
-                    
+
                     dataTask.resume()
-                    
+
                     Task {
                         await dataTaskStore.setDataTask(dataTask)
                     }
@@ -61,7 +61,7 @@ actor AsyncClient {
             }
         }
     }
-    
+
     func performSpeechRequest(request: any URLRequestBuildable) async throws -> AudioSpeechResult {
         let urlRequest = try request.build(configuration: configuration)
         let interceptedRequest = middlewares.reduce(urlRequest) { current, middleware in
@@ -74,18 +74,18 @@ actor AsyncClient {
         } else {
             let dataTaskStore = URLSessionDataTaskStore()
             return try await withTaskCancellationHandler {
-                return try await withCheckedThrowingContinuation { continuation in
+                try await withCheckedThrowingContinuation { continuation in
                     let dataTask = self.dataTaskFactory.makeRawResponseDataTask(forRequest: interceptedRequest) { result in
                         switch result {
-                        case .success(let success):
+                        case let .success(success):
                             continuation.resume(returning: .init(audio: success))
-                        case .failure(let failure):
+                        case let .failure(failure):
                             continuation.resume(throwing: failure)
                         }
                     }
-                    
+
                     dataTask.resume()
-                    
+
                     Task {
                         await dataTaskStore.setDataTask(dataTask)
                     }
@@ -97,7 +97,7 @@ actor AsyncClient {
             }
         }
     }
-    
+
     private func makeDataTask<ResultType: Codable>(
         forRequest request: URLRequest,
         completion: @escaping @Sendable (Result<ResultType, Error>) -> Void

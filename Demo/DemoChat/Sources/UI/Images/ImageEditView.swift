@@ -5,9 +5,9 @@
 //  Created by Jim Wang on 2025/5/9.
 //
 
-import SwiftUI
-import PhotosUI
 import OpenAI
+import PhotosUI
+import SwiftUI
 
 public struct ImageEditView: View {
     @ObservedObject var store: ImageStore
@@ -96,7 +96,7 @@ public struct ImageEditView: View {
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack {
-                            ForEach(0..<maxPhotos, id: \.self) { index in
+                            ForEach(0 ..< maxPhotos, id: \.self) { index in
                                 if index < selectedImages.count {
                                     Image(uiImage: selectedImages[index])
                                         .resizable()
@@ -185,7 +185,8 @@ public struct ImageEditView: View {
         var images: [UIImage] = []
         for item in items.prefix(maxPhotos) {
             if let data = try? await item.loadTransferable(type: Data.self),
-               let image = UIImage(data: data) {
+               let image = UIImage(data: data)
+            {
                 images.append(image)
             }
         }
@@ -194,8 +195,9 @@ public struct ImageEditView: View {
 
     private func loadMaskImage(from item: PhotosPickerItem?) async {
         guard let item,
-                let data = try? await item.loadTransferable(type: Data.self),
-                let mask = UIImage(data: data) else {
+              let data = try? await item.loadTransferable(type: Data.self),
+              let mask = UIImage(data: data)
+        else {
             maskImage = nil
             return
         }

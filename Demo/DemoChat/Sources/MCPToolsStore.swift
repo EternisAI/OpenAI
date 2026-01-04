@@ -6,9 +6,9 @@
 //
 
 import Foundation
+import Logging
 import MCP
 import OpenAI
-import Logging
 import SwiftUI
 
 @MainActor
@@ -25,21 +25,21 @@ public final class MCPToolsStore: ObservableObject {
 
     // Persistence keys
     private let enabledToolsKey = "mcpEnabledTools"
-    
+
     public struct MCPToolInfo: Identifiable, Hashable {
         public let id: String
         public let name: String
         public let description: String
         public let inputSchema: MCP.Value?
-        
+
         public init(from tool: MCP.Tool) {
-            self.id = tool.name
-            self.name = tool.name
-            self.description = tool.description
-            self.inputSchema = tool.inputSchema
+            id = tool.name
+            name = tool.name
+            description = tool.description
+            inputSchema = tool.inputSchema
         }
     }
-    
+
     public init(githubToken: Binding<String>) {
         self.githubToken = githubToken
         loadEnabledTools()
@@ -51,7 +51,7 @@ public final class MCPToolsStore: ObservableObject {
             }
         }
     }
-    
+
     /// Connect to GitHub MCP server and discover available tools
     public func connectToGitHubMCP() async {
         isConnecting = true
@@ -74,7 +74,7 @@ public final class MCPToolsStore: ObservableObject {
             // Create HTTP transport for GitHub MCP server with authentication headers
             let configuration = URLSessionConfiguration.default
             configuration.httpAdditionalHeaders = [
-                "Authorization": "Bearer \(githubToken.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines))"
+                "Authorization": "Bearer \(githubToken.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines))",
             ]
 
             let transport = HTTPClientTransport(
@@ -83,37 +83,37 @@ public final class MCPToolsStore: ObservableObject {
                 streaming: true,
                 logger: logger
             )
-            
+
             // Connect to the server
             let result = try await client.connect(transport: transport)
-            
+
             // Check if server supports tools
             guard result.capabilities.tools != nil else {
                 throw MCPError.invalidRequest("GitHub MCP server does not support tools")
             }
-            
+
             // List available tools
             let toolsResponse = try await client.listTools()
 
             // Update UI
-            self.mcpClient = client
-            self.availableTools = toolsResponse.tools.map { MCPToolInfo(from: $0) }
-            self.isConnected = true
+            mcpClient = client
+            availableTools = toolsResponse.tools.map { MCPToolInfo(from: $0) }
+            isConnected = true
 
             // Restore enabled tools that are still available
-            let availableToolNames = Set(self.availableTools.map { $0.name })
-            self.enabledTools = self.enabledTools.intersection(availableToolNames)
+            let availableToolNames = Set(availableTools.map { $0.name })
+            enabledTools = enabledTools.intersection(availableToolNames)
 
             logger.info("Successfully connected to GitHub MCP server with \(toolsResponse.tools.count) tools")
-            
+
         } catch {
             connectionError = error.localizedDescription
             logger.error("Failed to connect to GitHub MCP server: \(error)")
         }
-        
+
         isConnecting = false
     }
-    
+
     /// Disconnect from MCP server
     public func disconnect() async {
         if let client = mcpClient {
@@ -132,7 +132,7 @@ public final class MCPToolsStore: ObservableObject {
         // Clear saved enabled tools
         UserDefaults.standard.removeObject(forKey: enabledToolsKey)
     }
-    
+
     /// Toggle tool enabled state
     public func toggleTool(_ toolName: String) {
         if enabledTools.contains(toolName) {
@@ -159,7 +159,7 @@ public final class MCPToolsStore: ObservableObject {
     public var areAllToolsEnabled: Bool {
         !availableTools.isEmpty && enabledTools.count == availableTools.count
     }
-    
+
     /// Get list of enabled tool names for OpenAI API
     public var allowedTools: Components.Schemas.MCPTool.AllowedToolsPayload? {
         guard !enabledTools.isEmpty else { return nil }
@@ -185,5 +185,4 @@ public final class MCPToolsStore: ObservableObject {
     private func saveEnabledTools() {
         UserDefaults.standard.set(Array(enabledTools), forKey: enabledToolsKey)
     }
-
 }

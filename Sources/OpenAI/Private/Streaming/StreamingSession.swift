@@ -8,12 +8,12 @@
 import Foundation
 
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 final class StreamingSession<Interpreter: StreamInterpreter>: NSObject, Identifiable, URLSessionDataDelegateProtocol, @unchecked Sendable {
     typealias ResultType = Interpreter.ResultType
-    
+
     private let urlSessionFactory: URLSessionFactory
     private let urlRequest: URLRequest
     private let interpreter: Interpreter
@@ -47,31 +47,31 @@ final class StreamingSession<Interpreter: StreamInterpreter>: NSObject, Identifi
         super.init()
         subscribeToParser()
     }
-    
+
     func makeSession() -> PerformableSession & InvalidatableSession {
         let urlSession = urlSessionFactory.makeUrlSession(delegate: self)
         return DataTaskPerformingURLSession(urlRequest: urlRequest, urlSession: urlSession)
     }
-    
-    func urlSession(_ session: any URLSessionProtocol, task: any URLSessionTaskProtocol, didCompleteWithError error: (any Error)?) {
+
+    func urlSession(_: any URLSessionProtocol, task _: any URLSessionTaskProtocol, didCompleteWithError error: (any Error)?) {
         executionSerializer.dispatch {
-            self.onComplete?(self,error)
+            self.onComplete?(self, error)
         }
     }
-    
-    func urlSession(_ session: any URLSessionProtocol, dataTask: any URLSessionDataTaskProtocol, didReceive data: Data) {
+
+    func urlSession(_: any URLSessionProtocol, dataTask: any URLSessionDataTaskProtocol, didReceive data: Data) {
         executionSerializer.dispatch {
             let data = self.middlewares.reduce(data) { current, middleware in
                 middleware.interceptStreamingData(request: dataTask.originalRequest, current)
             }
-            
+
             self.interpreter.processData(data)
         }
     }
 
     func urlSession(
-        _ session: URLSessionProtocol,
-        dataTask: URLSessionDataTaskProtocol,
+        _: URLSessionProtocol,
+        dataTask _: URLSessionDataTaskProtocol,
         didReceive response: URLResponse,
         completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void
     ) {

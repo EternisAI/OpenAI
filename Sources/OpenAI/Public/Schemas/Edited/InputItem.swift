@@ -15,11 +15,11 @@ public enum InputItem: Codable, Hashable, Sendable {
     case item(Components.Schemas.Item)
     /// An internal identifier for an item to reference.
     case itemReference(Components.Schemas.ItemReferenceParam)
-    
+
     public enum CodingKeys: String, CodingKey {
         case _type = "type"
     }
-    
+
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let discriminator = try container.decode(
@@ -28,11 +28,11 @@ public enum InputItem: Codable, Hashable, Sendable {
         )
         switch discriminator {
         case "EasyInputMessage", "#/components/schemas/EasyInputMessage":
-            self = .inputMessage(try .init(from: decoder))
+            self = try .inputMessage(.init(from: decoder))
         case "Item", "#/components/schemas/Item":
-            self = .item(try .init(from: decoder))
+            self = try .item(.init(from: decoder))
         case "ItemReference", "#/components/schemas/ItemReference":
-            self = .itemReference(try .init(from: decoder))
+            self = try .itemReference(.init(from: decoder))
         default:
             throw Swift.DecodingError.unknownOneOfDiscriminator(
                 discriminatorKey: CodingKeys._type,
@@ -41,6 +41,7 @@ public enum InputItem: Codable, Hashable, Sendable {
             )
         }
     }
+
     public func encode(to encoder: any Encoder) throws {
         switch self {
         case let .inputMessage(value):

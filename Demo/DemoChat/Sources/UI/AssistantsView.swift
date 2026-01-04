@@ -1,13 +1,13 @@
 //
-//  ChatView.swift
+//  AssistantsView.swift
 //  DemoChat
 //
 //  Created by Sihao Lu on 3/25/23.
 //
 
 import Combine
-import SwiftUI
 import OpenAI
+import SwiftUI
 
 public struct AssistantsView: View {
     @ObservedObject var store: ChatStore
@@ -33,7 +33,7 @@ public struct AssistantsView: View {
     @State private var isModalPresented = false
     @State private var isUploading = false
 
-    //If a file is selected via the document picker, this is set.
+    // If a file is selected via the document picker, this is set.
     @State var selectedFileURL: URL?
     @State var uploadedFileId: String?
 
@@ -56,9 +56,10 @@ public struct AssistantsView: View {
                             guard newId != nil else { return }
 
                             selectAssistant(newId: newId)
-                        }), onLoadMoreAssistants: {
-                            loadMoreAssistants()
-                        }, isLoadingMore: $isLoadingMore
+                        }
+                    ), onLoadMoreAssistants: {
+                        loadMoreAssistants()
+                    }, isLoadingMore: $isLoadingMore
                 )
                 .toolbar {
                     ToolbarItemGroup(placement: .primaryAction) {
@@ -72,7 +73,7 @@ public struct AssistantsView: View {
                             guard let asstId = assistantStore.selectedAssistantId else {
                                 return
                             }
-                            
+
                             // Create new local conversation to represent new thread.
                             store.createConversation(type: .assistant, assistantId: asstId)
                         } label: {
@@ -107,39 +108,38 @@ public struct AssistantsView: View {
     private func assistantContentView() -> some View {
         AssistantModalContentView(name: $name, description: $description, customInstructions: $customInstructions,
                                   codeInterpreter: $codeInterpreter, fileSearch: $fileSearch, functions: $functions, fileIds: $fileIds,
-                                  isUploading: $isUploading, modify: mode == .modify, isPickerPresented: $isPickerPresented, selectedFileURL: $selectedFileURL) {
+                                  isUploading: $isUploading, modify: mode == .modify, isPickerPresented: $isPickerPresented, selectedFileURL: $selectedFileURL)
+        {
             Task {
                 await handleOKTap()
             }
         } onFileUpload: {
             Task {
-                guard let selectedFileURL  else { return }
-                
+                guard let selectedFileURL else { return }
+
                 isUploading = true
                 let file = await assistantStore.uploadFile(url: selectedFileURL)
-                uploadedFileId =  file?.id
+                uploadedFileId = file?.id
                 isUploading = false
-                
+
                 if uploadedFileId == nil {
                     print("Failed to upload")
                     self.selectedFileURL = nil
-                }
-                else {
+                } else {
                     // if successful upload , we can show it.
                     if let uploadedFileId = uploadedFileId {
                         self.selectedFileURL = nil
-                        
+
                         fileIds += [uploadedFileId]
-                        
+
                         print("Successful upload!")
                     }
                 }
             }
         }
     }
-    
-    private func handleOKTap() async {
 
+    private func handleOKTap() async {
         var mergedFileIds = [String]()
 
         mergedFileIds += fileIds
@@ -210,6 +210,5 @@ public struct AssistantsView: View {
         fileIds = selectedAssistant?.fileIds ?? []
 
         mode = .modify
-
     }
 }

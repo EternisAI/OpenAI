@@ -23,6 +23,7 @@ public struct ResponseMCPCallArgumentsDeltaEvent: Codable, Hashable, Sendable {
     @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
         case response_mcpCallArguments_delta = "response.mcp_call_arguments.delta"
     }
+
     /// The type of the event. Always 'response.mcp_call.arguments_delta'.
     ///
     /// - Remark: Generated from `#/components/schemas/ResponseMCPCallArgumentsDeltaEvent/type`.
@@ -64,6 +65,7 @@ public struct ResponseMCPCallArgumentsDeltaEvent: Codable, Hashable, Sendable {
         self.delta = delta
         self.sequenceNumber = sequenceNumber
     }
+
     public enum CodingKeys: String, CodingKey {
         case _type = "type"
         case outputIndex = "output_index"

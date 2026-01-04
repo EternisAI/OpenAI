@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  MockCancellablesFactory.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 08.02.2025.
@@ -10,21 +10,20 @@ import Foundation
 
 class MockCancellablesFactory: CancellablesFactory, @unchecked Sendable {
     var taskCanceller = MockTaskCanceller()
-    
-    func makeTaskCanceller(task: any URLSessionTaskProtocol) -> any CancellableRequest {
+
+    func makeTaskCanceller(task _: any URLSessionTaskProtocol) -> any CancellableRequest {
         taskCanceller
     }
-    
+
     var sessionCanceller = MockSessionCanceller()
-    
-    func makeSessionCanceller(session: any InvalidatableSession) -> any CancellableRequest {
+
+    func makeSessionCanceller(session _: any InvalidatableSession) -> any CancellableRequest {
         sessionCanceller
     }
 }
 
 class MockTaskCanceller: CancellableRequest, @unchecked Sendable {
-    func cancelRequest() {
-    }
+    func cancelRequest() {}
 }
 
 class MockSessionCanceller: CancellableRequest, @unchecked Sendable {

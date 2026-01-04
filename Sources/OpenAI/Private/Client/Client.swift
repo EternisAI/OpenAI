@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  Client.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 14.04.2025.
@@ -13,7 +13,7 @@ final class Client: Sendable {
     private let middlewares: [OpenAIMiddleware]
     private let dataTaskFactory: DataTaskFactory
     private let cancellablesFactory: CancellablesFactory
-    
+
     init(
         configuration: OpenAI.Configuration,
         session: URLSessionProtocol,
@@ -27,7 +27,7 @@ final class Client: Sendable {
         self.dataTaskFactory = dataTaskFactory
         self.cancellablesFactory = cancellablesFactory
     }
-    
+
     func performRequest<ResultType: Codable>(request: any URLRequestBuildable, completion: @escaping @Sendable (Result<ResultType, Error>) -> Void) -> CancellableRequest {
         do {
             let urlRequest = try request.build(configuration: configuration)
@@ -42,7 +42,7 @@ final class Client: Sendable {
             return NoOpCancellableRequest()
         }
     }
-    
+
     func performSpeechRequest(request: any URLRequestBuildable, completion: @escaping @Sendable (Result<AudioSpeechResult, Error>) -> Void) -> CancellableRequest {
         do {
             let urlRequest = try request.build(configuration: configuration)
@@ -52,9 +52,9 @@ final class Client: Sendable {
 
             let task = dataTaskFactory.makeRawResponseDataTask(forRequest: interceptedRequest) { result in
                 switch result {
-                case .success(let success):
+                case let .success(success):
                     completion(.success(.init(audio: success)))
-                case .failure(let failure):
+                case let .failure(failure):
                     completion(.failure(failure))
                 }
             }

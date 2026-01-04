@@ -5,16 +5,16 @@
 //  Created by Tony Li on 24/6/25.
 //
 
-import SwiftUI
 import MCP
+import SwiftUI
 
 public struct MCPToolsView: View {
     @ObservedObject var mcpStore: MCPToolsStore
-    
+
     public init(mcpStore: MCPToolsStore) {
         self.mcpStore = mcpStore
     }
-    
+
     public var body: some View {
         NavigationView {
             ScrollView {
@@ -67,20 +67,20 @@ public struct MCPToolsView: View {
             HStack {
                 Image(systemName: mcpStore.isConnected ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .foregroundColor(mcpStore.isConnected ? .green : .red)
-                
+
                 Text(mcpStore.isConnected ? "Connected to GitHub MCP" : "Not Connected")
                     .font(.headline)
-                
+
                 Spacer()
             }
-            
+
             if let error = mcpStore.connectionError {
                 Text(error)
                     .foregroundColor(.red)
                     .font(.caption)
                     .multilineTextAlignment(.leading)
             }
-            
+
             HStack {
                 if mcpStore.isConnecting {
                     ProgressView()
@@ -102,7 +102,7 @@ public struct MCPToolsView: View {
                     }
                     .buttonStyle(.borderedProminent)
                 }
-                
+
                 Spacer()
             }
         }
@@ -110,7 +110,7 @@ public struct MCPToolsView: View {
         .background(Color(.systemGray6))
         .cornerRadius(12)
     }
-    
+
     private var toolsListSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -150,7 +150,7 @@ public struct MCPToolsView: View {
                 .background(Color(.systemGray6))
                 .cornerRadius(8)
             }
-            
+
             if mcpStore.availableTools.isEmpty {
                 Text("No tools available")
                     .foregroundColor(.secondary)
@@ -165,22 +165,22 @@ public struct MCPToolsView: View {
             }
         }
     }
-    
+
     private func toolRow(_ tool: MCPToolsStore.MCPToolInfo) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text(tool.name)
                     .font(.subheadline)
                     .fontWeight(.medium)
-                
+
                 Text(tool.description)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.leading)
             }
-            
+
             Spacer()
-            
+
             Toggle("", isOn: Binding(
                 get: { mcpStore.enabledTools.contains(tool.name) },
                 set: { _ in mcpStore.toggleTool(tool.name) }
@@ -192,5 +192,4 @@ public struct MCPToolsView: View {
         .background(mcpStore.enabledTools.contains(tool.name) ? Color.blue.opacity(0.1) : Color(.systemGray6))
         .cornerRadius(8)
     }
-
 }

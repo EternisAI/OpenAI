@@ -9,17 +9,17 @@ import SwiftUI
 
 public struct ModerationChatView: View {
     @ObservedObject var store: MiscStore
-    
+
     @Environment(\.dateProviderValue) var dateProvider
     @Environment(\.idProviderValue) var idProvider
 
     public init(store: MiscStore) {
         self.store = store
     }
-    
+
     public var body: some View {
         DetailView(
-            availableAssistants: [], conversation: store.moderationConversation, 
+            availableAssistants: [], conversation: store.moderationConversation,
             error: store.moderationConversationError,
             sendMessage: { message, _, _, _ in
                 Task {

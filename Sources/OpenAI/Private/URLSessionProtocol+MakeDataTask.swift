@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  URLSessionProtocol+MakeDataTask.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 28.03.2025.
@@ -7,7 +7,7 @@
 
 import Foundation
 #if canImport(FoundationNetworking)
-import FoundationNetworking
+    import FoundationNetworking
 #endif
 
 extension URLSessionProtocol {
@@ -28,7 +28,7 @@ extension URLSessionProtocol {
             }
             let decoder = JSONDecoder()
             do {
-                completion(.success(try decoder.decode(ResultType.self, from: data)))
+                try completion(.success(decoder.decode(ResultType.self, from: data)))
             } catch {
                 completion(.failure((try? decoder.decode(APIErrorResponse.self, from: data)) ?? error))
             }

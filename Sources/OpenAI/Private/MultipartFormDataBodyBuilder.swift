@@ -1,6 +1,6 @@
 //
 //  MultipartFormDataBodyBuilder.swift
-//  
+//
 //
 //  Created by Sergii Kryvoblotskyi on 02/04/2023.
 //
@@ -8,15 +8,14 @@
 import Foundation
 
 final class MultipartFormDataBodyBuilder {
-        
     let boundary: String
     let entries: [MultipartFormDataEntry]
-    
+
     init(boundary: String, entries: [MultipartFormDataEntry]) {
         self.boundary = boundary
         self.entries = entries
     }
-    
+
     func build() -> Data {
         var httpData = entries
             .map { $0.makeBodyData(boundary: boundary) }
@@ -27,11 +26,10 @@ final class MultipartFormDataBodyBuilder {
 }
 
 private extension MultipartFormDataEntry {
-    
     func makeBodyData(boundary: String) -> Data {
         var body = Data()
         switch self {
-        case .file(let paramName, let fileName, let fileData, let contentType):
+        case let .file(paramName, fileName, fileData, contentType):
             if let fileName, let fileData {
                 body.append("--\(boundary)\r\n")
                 body.append("Content-Disposition: form-data; name=\"\(paramName)\"; filename=\"\(fileName)\"\r\n")
@@ -39,7 +37,7 @@ private extension MultipartFormDataEntry {
                 body.append(fileData)
                 body.append("\r\n")
             }
-        case .string(let paramName, let value):
+        case let .string(paramName, value):
             if let value {
                 body.append("--\(boundary)\r\n")
                 body.append("Content-Disposition: form-data; name=\"\(paramName)\"\r\n\r\n")
@@ -51,11 +49,11 @@ private extension MultipartFormDataEntry {
 }
 
 private extension Data {
-    
     mutating func append(_ string: String) {
         let data = string.data(
             using: String.Encoding.utf8,
-            allowLossyConversion: true)
+            allowLossyConversion: true
+        )
         append(data!)
     }
 }

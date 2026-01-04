@@ -20,7 +20,7 @@ struct DocumentPicker: UIViewControllerRepresentable {
         return pickerViewController
     }
 
-    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+    func updateUIViewController(_: UIDocumentPickerViewController, context _: Context) {}
 
     func makeCoordinator() -> Coordinator {
         return Coordinator(self)
@@ -33,7 +33,7 @@ struct DocumentPicker: UIViewControllerRepresentable {
             self.parent = parent
         }
 
-        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        func documentPicker(_: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
             guard let url = urls.first else { return }
             parent.callback(url)
         }

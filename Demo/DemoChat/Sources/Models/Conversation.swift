@@ -5,8 +5,8 @@
 //  Created by Sihao Lu on 3/25/23.
 //
 
-import Foundation
 import ExyteChat
+import Foundation
 
 struct Conversation {
     init(id: String, messages: [Message] = [], type: ConversationType = .normal, assistantId: String? = nil) {
@@ -15,14 +15,14 @@ struct Conversation {
         self.type = type
         self.assistantId = assistantId
     }
-    
+
     typealias ID = String
-    
+
     let id: String
     var messages: [Message]
     var type: ConversationType
     var assistantId: String?
-    
+
     var exyteChatMessages: [ExyteChat.Message] {
         messages.map {
             let attachments: [Attachment] = if let image = $0.image {
@@ -30,9 +30,9 @@ struct Conversation {
             } else {
                 []
             }
-            
+
             let userType: UserType
-            
+
             switch $0.role {
             case .user:
                 userType = .current
@@ -41,7 +41,7 @@ struct Conversation {
             default:
                 userType = .other
             }
-            
+
             return .init(
                 id: $0.id,
                 user: .init(

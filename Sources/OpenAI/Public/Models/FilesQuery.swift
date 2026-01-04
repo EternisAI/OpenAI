@@ -1,6 +1,6 @@
 //
 //  FilesQuery.swift
-//  
+//
 //
 //  Created by Chris Dillard on 11/07/2023.
 //
@@ -8,7 +8,6 @@
 import Foundation
 
 public struct FilesQuery: Codable, Sendable {
-
     public let purpose: String
 
     public let file: Data
@@ -22,7 +21,7 @@ public struct FilesQuery: Codable, Sendable {
         case fileName
         case contentType
     }
-    
+
     public init(purpose: String, file: Data, fileName: String, contentType: String) {
         self.purpose = purpose
         self.file = file

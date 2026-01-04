@@ -29,33 +29,33 @@ struct APIProvidedView: View {
         githubToken: Binding<String>,
         idProvider: @escaping () -> String
     ) {
-        self._apiKey = apiKey
-        self._githubToken = githubToken
-        
+        _apiKey = apiKey
+        _githubToken = githubToken
+
         let client = APIProvidedView.makeClient(apiKey: apiKey.wrappedValue)
-        self._chatStore = StateObject(
+        _chatStore = StateObject(
             wrappedValue: ChatStore(
                 openAIClient: client,
                 idProvider: idProvider
             )
         )
-        self._imageStore = StateObject(
+        _imageStore = StateObject(
             wrappedValue: ImageStore(
                 openAIClient: client
             )
         )
-        self._assistantStore = StateObject(
+        _assistantStore = StateObject(
             wrappedValue: AssistantStore(
                 openAIClient: client,
                 idProvider: idProvider
             )
         )
-        self._miscStore = StateObject(
+        _miscStore = StateObject(
             wrappedValue: MiscStore(
                 openAIClient: client
             )
         )
-        self._responsesStore = StateObject(
+        _responsesStore = StateObject(
             wrappedValue: ResponsesStore(
                 client: OpenAI(
                     configuration: .init(token: apiKey.wrappedValue),
@@ -63,7 +63,7 @@ struct APIProvidedView: View {
                 ).responses
             )
         )
-        self._mcpToolsStore = StateObject(
+        _mcpToolsStore = StateObject(
             wrappedValue: MCPToolsStore(githubToken: githubToken)
         )
     }
@@ -90,7 +90,7 @@ struct APIProvidedView: View {
             responsesStore.client = client.responses
         }
     }
-    
+
     private static func makeClient(apiKey: String) -> OpenAIProtocol {
         OpenAI(apiToken: apiKey)
     }

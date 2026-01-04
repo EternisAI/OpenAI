@@ -1,5 +1,5 @@
 //
-//  Conversation.swift
+//  Assistant.swift
 //  DemoChat
 //
 //  Created by Sihao Lu on 3/25/23.
@@ -19,9 +19,9 @@ struct Assistant: Hashable {
         self.fileIds = fileIds
         self.functions = functions
     }
-    
+
     typealias ID = String
-    
+
     let id: String
     let name: String
     let description: String?

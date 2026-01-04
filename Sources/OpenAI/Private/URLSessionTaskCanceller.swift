@@ -9,11 +9,11 @@ import Foundation
 
 final class URLSessionTaskCanceller: CancellableRequest {
     private let task: URLSessionTaskProtocol
-    
+
     init(task: URLSessionTaskProtocol) {
         self.task = task
     }
-    
+
     func cancelRequest() {
         task.cancel()
     }

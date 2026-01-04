@@ -5,8 +5,8 @@
 //  Created by Oleksii Nezhyborets on 11.04.2025.
 //
 
-@_spi(Generated) import OpenAPIRuntime
 import Foundation
+@_spi(Generated) import OpenAPIRuntime
 
 public enum InputContent: Codable, Hashable, Sendable {
     /// A text input to the model.
@@ -16,23 +16,23 @@ public enum InputContent: Codable, Hashable, Sendable {
     case inputImage(InputImage)
     /// A file input to the model.
     case inputFile(Components.Schemas.InputFileContent)
-    
+
     public init(from decoder: any Decoder) throws {
         var errors: [any Error] = []
         do {
-            self = .inputText(try .init(from: decoder))
+            self = try .inputText(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .inputImage(try .init(from: decoder))
+            self = try .inputImage(.init(from: decoder))
             return
         } catch {
             errors.append(error)
         }
         do {
-            self = .inputFile(try .init(from: decoder))
+            self = try .inputFile(.init(from: decoder))
             return
         } catch {
             errors.append(error)
@@ -43,6 +43,7 @@ public enum InputContent: Codable, Hashable, Sendable {
             errors: errors
         )
     }
+
     public func encode(to encoder: any Encoder) throws {
         switch self {
         case let .inputText(value):

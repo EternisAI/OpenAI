@@ -1,6 +1,6 @@
 //
 //  AssistantsQuery.swift
-//  
+//
 //
 //  Created by Chris Dillard on 11/07/2023.
 //
@@ -23,7 +23,7 @@ public struct AssistantsQuery: Codable, Equatable, Sendable {
         case tools
         case toolResources = "tool_resources"
     }
-    
+
     public init(
         model: Model,
         name: String?,

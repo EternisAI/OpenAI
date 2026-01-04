@@ -10,9 +10,9 @@ import Foundation
 public struct JSONSchemaField {
     let keyword: String
     let value: AnyJSONDocument
-    
+
     // MARK: Validation Keywords for Any Instance Type
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -24,7 +24,7 @@ public struct JSONSchemaField {
     public static func type(_ type: JSONSchemaInstanceType) -> JSONSchemaField {
         .init(keyword: "type", value: .init(type))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -41,7 +41,7 @@ public struct JSONSchemaField {
             )
         )
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -53,8 +53,9 @@ public struct JSONSchemaField {
     public static func const(_ value: any JSONDocument) -> JSONSchemaField {
         .init(keyword: "const", value: .init(value))
     }
-    
+
     // MARK: - Core
+
     /// ### Kind
     /// Identifier
     ///
@@ -66,7 +67,7 @@ public struct JSONSchemaField {
     public static func id(_ value: String) -> JSONSchemaField {
         .init(keyword: "$id", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Identifier
     ///
@@ -78,7 +79,7 @@ public struct JSONSchemaField {
     public static func schema(_ value: String) -> JSONSchemaField {
         .init(keyword: "$schema", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -90,7 +91,7 @@ public struct JSONSchemaField {
     public static func ref(_ value: String) -> JSONSchemaField {
         .init(keyword: "$ref", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Reserved Location
     ///
@@ -102,7 +103,7 @@ public struct JSONSchemaField {
     public static func comment(_ value: String) -> JSONSchemaField {
         .init(keyword: "$comment", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Reserved Location
     ///
@@ -114,7 +115,7 @@ public struct JSONSchemaField {
     public static func defs(_ value: [String: JSONSchema]) -> JSONSchemaField {
         .init(keyword: "$defs", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Identifier
     ///
@@ -126,7 +127,7 @@ public struct JSONSchemaField {
     public static func anchor(_ value: String) -> JSONSchemaField {
         .init(keyword: "$anchor", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Identifier
     ///
@@ -138,7 +139,7 @@ public struct JSONSchemaField {
     public static func dynamicAnchor(_ value: String) -> JSONSchemaField {
         .init(keyword: "$dynamicAnchor", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -150,7 +151,7 @@ public struct JSONSchemaField {
     public static func dynamicRef(_ value: String) -> JSONSchemaField {
         .init(keyword: "$dynamicRef", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Identifier
     ///
@@ -162,10 +163,11 @@ public struct JSONSchemaField {
     public static func vocabulary(_ value: [String: Bool]) -> JSONSchemaField {
         .init(keyword: "$vocabulary", value: .init(value))
     }
-    
+
     // MARK: - Applicator
+
     // https://www.learnjsonschema.com/2020-12/applicator/
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -177,7 +179,7 @@ public struct JSONSchemaField {
     public static func allOf(_ schemas: [JSONSchema]) -> JSONSchemaField {
         .init(keyword: "allOf", value: .init(schemas))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -189,7 +191,7 @@ public struct JSONSchemaField {
     public static func anyOf(_ schemas: [JSONSchema]) -> JSONSchemaField {
         .init(keyword: "anyOf", value: .init(schemas))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -201,7 +203,7 @@ public struct JSONSchemaField {
     public static func oneOf(_ schemas: [JSONSchema]) -> JSONSchemaField {
         .init(keyword: "oneOf", value: .init(schemas))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -213,7 +215,7 @@ public struct JSONSchemaField {
     public static func ifCondition(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "if", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -225,7 +227,7 @@ public struct JSONSchemaField {
     public static func thenCondition(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "then", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -237,7 +239,7 @@ public struct JSONSchemaField {
     public static func elseCondition(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "else", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -249,7 +251,7 @@ public struct JSONSchemaField {
     public static func not(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "not", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator Annotation
     ///
@@ -261,7 +263,7 @@ public struct JSONSchemaField {
     public static func properties(_ object: [String: JSONSchema]) -> JSONSchemaField {
         .init(keyword: "properties", value: .init(object))
     }
-    
+
     /// ### Kind
     /// Applicator Annotation
     ///
@@ -273,7 +275,7 @@ public struct JSONSchemaField {
     public static func additionalProperties(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "additionalProperties", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator Annotation
     ///
@@ -285,7 +287,7 @@ public struct JSONSchemaField {
     public static func patternProperties(_ object: [String: JSONSchema]) -> JSONSchemaField {
         .init(keyword: "patternProperties", value: .init(object))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -297,7 +299,7 @@ public struct JSONSchemaField {
     public static func dependentSchemas(_ object: [String: JSONSchema]) -> JSONSchemaField {
         .init(keyword: "dependentSchemas", value: .init(object))
     }
-    
+
     /// ### Kind
     /// Applicator
     ///
@@ -309,7 +311,7 @@ public struct JSONSchemaField {
     public static func propertyNames(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "propertyNames", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator Annotation
     ///
@@ -321,7 +323,7 @@ public struct JSONSchemaField {
     public static func contains(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "contains", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator Annotation
     ///
@@ -333,7 +335,7 @@ public struct JSONSchemaField {
     public static func items(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "items", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator Annotation
     ///
@@ -345,13 +347,15 @@ public struct JSONSchemaField {
     public static func prefixItems(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "prefixItems", value: .init(schema))
     }
-    
+
     // MARK: - Validation
+
     // https://json-schema.org/draft/2020-12/json-schema-validation#name-a-vocabulary-for-structural
-    
+
     // MARK: Validation Keywords for Numeric Instances (number and integer)
+
     // https://json-schema.org/draft/2020-12/json-schema-validation#name-validation-keywords-for-num
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -363,7 +367,7 @@ public struct JSONSchemaField {
     public static func multipleOf(_ value: Decimal) -> JSONSchemaField {
         .init(keyword: "maximum", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -375,7 +379,7 @@ public struct JSONSchemaField {
     public static func maximum(_ value: Decimal) -> JSONSchemaField {
         .init(keyword: "maximum", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -387,7 +391,7 @@ public struct JSONSchemaField {
     public static func exclusiveMaximum(_ value: Decimal) -> JSONSchemaField {
         .init(keyword: "exclusiveMaximum", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -399,7 +403,7 @@ public struct JSONSchemaField {
     public static func minimum(_ value: Decimal) -> JSONSchemaField {
         .init(keyword: "minimum", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -411,10 +415,11 @@ public struct JSONSchemaField {
     public static func exclusiveMinimum(_ value: Decimal) -> JSONSchemaField {
         .init(keyword: "exclusiveMinimum", value: .init(value))
     }
-    
+
     // MARK: Validation Keywords for Strings
+
     // https://json-schema.org/draft/2020-12/json-schema-validation#name-validation-keywords-for-str
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -426,7 +431,7 @@ public struct JSONSchemaField {
     public static func maxLength(_ value: Int) -> JSONSchemaField {
         .init(keyword: "maxLength", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -438,7 +443,7 @@ public struct JSONSchemaField {
     public static func minLength(_ value: Int) -> JSONSchemaField {
         .init(keyword: "minLength", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -450,10 +455,11 @@ public struct JSONSchemaField {
     public static func pattern(_ value: String) -> JSONSchemaField {
         .init(keyword: "pattern", value: .init(value))
     }
-    
+
     // MARK: Validation Keywords for Arrays
+
     // https://json-schema.org/draft/2020-12/json-schema-validation#name-validation-keywords-for-arr
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -465,7 +471,7 @@ public struct JSONSchemaField {
     public static func maxItems(_ value: Int) -> JSONSchemaField {
         .init(keyword: "maxItems", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -477,7 +483,7 @@ public struct JSONSchemaField {
     public static func minItems(_ value: Int) -> JSONSchemaField {
         .init(keyword: "minItems", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -489,7 +495,7 @@ public struct JSONSchemaField {
     public static func uniqueItems(_ value: Bool) -> JSONSchemaField {
         .init(keyword: "uniqueItems", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -501,7 +507,7 @@ public struct JSONSchemaField {
     public static func maxContains(_ value: Int) -> JSONSchemaField {
         .init(keyword: "maxContains", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -513,10 +519,11 @@ public struct JSONSchemaField {
     public static func minContains(_ value: Int) -> JSONSchemaField {
         .init(keyword: "minContains", value: .init(value))
     }
-    
+
     // MARK: Validation Keywords for Objects
+
     // https://json-schema.org/draft/2020-12/json-schema-validation#name-validation-keywords-for-obj
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -528,7 +535,7 @@ public struct JSONSchemaField {
     public static func maxProperties(_ value: Int) -> JSONSchemaField {
         .init(keyword: "maxProperties", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -540,7 +547,7 @@ public struct JSONSchemaField {
     public static func minProperties(_ value: Int) -> JSONSchemaField {
         .init(keyword: "minProperties", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -552,7 +559,7 @@ public struct JSONSchemaField {
     public static func required(_ values: [String]) -> JSONSchemaField {
         .init(keyword: "required", value: .init(values))
     }
-    
+
     /// ### Kind
     /// Assertion
     ///
@@ -564,9 +571,9 @@ public struct JSONSchemaField {
     public static func dependentRequired(_ value: [String: [String]]) -> JSONSchemaField {
         .init(keyword: "dependentRequired", value: .init(value))
     }
-    
+
     // MARK: - Meta Data
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -578,7 +585,7 @@ public struct JSONSchemaField {
     public static func title(_ value: String) -> JSONSchemaField {
         .init(keyword: "title", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -590,7 +597,7 @@ public struct JSONSchemaField {
     public static func description(_ value: String) -> JSONSchemaField {
         .init(keyword: "description", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -602,7 +609,7 @@ public struct JSONSchemaField {
     public static func defaultValue(_ value: any JSONDocument) -> JSONSchemaField {
         .init(keyword: "default", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -614,7 +621,7 @@ public struct JSONSchemaField {
     public static func deprecated(_ value: Bool) -> JSONSchemaField {
         .init(keyword: "deprecated", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -626,7 +633,7 @@ public struct JSONSchemaField {
     public static func examples(_ values: [any JSONDocument]) -> JSONSchemaField {
         .init(keyword: "examples", value: .init(values.map(AnyJSONDocument.init)))
     }
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -638,7 +645,7 @@ public struct JSONSchemaField {
     public static func readOnly(_ value: Bool) -> JSONSchemaField {
         .init(keyword: "readOnly", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -650,9 +657,9 @@ public struct JSONSchemaField {
     public static func writeOnly(_ value: Bool) -> JSONSchemaField {
         .init(keyword: "writeOnly", value: .init(value))
     }
-    
+
     // MARK: - Format Annotation
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -664,9 +671,9 @@ public struct JSONSchemaField {
     public static func format(_ value: String) -> JSONSchemaField {
         .init(keyword: "format", value: .init(value))
     }
-    
+
     // MARK: - Content
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -678,7 +685,7 @@ public struct JSONSchemaField {
     public static func contentEncoding(_ value: String) -> JSONSchemaField {
         .init(keyword: "contentEncoding", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -690,7 +697,7 @@ public struct JSONSchemaField {
     public static func contentMediaType(_ value: String) -> JSONSchemaField {
         .init(keyword: "contentMediaType", value: .init(value))
     }
-    
+
     /// ### Kind
     /// Annotation
     ///
@@ -702,8 +709,9 @@ public struct JSONSchemaField {
     public static func contentSchema(_ value: String) -> JSONSchemaField {
         .init(keyword: "contentSchema", value: .init(value))
     }
-    
+
     // MARK: - Unevaluated
+
     /// ### Kind
     /// Applicator Annotation
     ///
@@ -715,7 +723,7 @@ public struct JSONSchemaField {
     public static func unevaluatedItems(_ schema: JSONSchema) -> JSONSchemaField {
         .init(keyword: "unevaluatedItems", value: .init(schema))
     }
-    
+
     /// ### Kind
     /// Applicator Annotation
     ///

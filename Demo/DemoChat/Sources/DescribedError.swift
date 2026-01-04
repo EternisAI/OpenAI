@@ -7,8 +7,7 @@
 
 import Foundation
 
-protocol DescribedError: LocalizedError {
-}
+protocol DescribedError: LocalizedError {}
 
 extension DescribedError {
     public var errorDescription: String? {

@@ -11,7 +11,7 @@ public enum JSONSchemaConvertationError: LocalizedError {
     case enumsConformance
     case typeUnsupported
     case nilFoundInExample
-    
+
     public var errorDescription: String? {
         switch self {
         case .enumsConformance:

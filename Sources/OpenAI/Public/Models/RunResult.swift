@@ -21,7 +21,7 @@ public struct RunResult: Codable, Equatable, Sendable {
 
     public struct RequiredAction: Codable, Equatable, Sendable {
         public let submitToolOutputs: SubmitToolOutputs
-        
+
         enum CodingKeys: String, CodingKey {
             case submitToolOutputs = "submit_tool_outputs"
         }
@@ -29,7 +29,7 @@ public struct RunResult: Codable, Equatable, Sendable {
 
     public struct SubmitToolOutputs: Codable, Equatable, Sendable {
         public let toolCalls: [ToolCall]
-        
+
         enum CodingKeys: String, CodingKey {
             case toolCalls = "tool_calls"
         }
@@ -40,7 +40,7 @@ public struct RunResult: Codable, Equatable, Sendable {
         public let type: String
         public let function: ChatFunctionCall
     }
-    
+
     enum CodingKeys: String, CodingKey {
         case id
         case threadId = "thread_id"

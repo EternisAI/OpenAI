@@ -14,7 +14,7 @@ public struct ChatView: View {
 
     @Environment(\.dateProviderValue) var dateProvider
     @Environment(\.idProviderValue) var idProvider
-    
+
     @State private var sendMessageTask: Task<Void, Never>?
 
     public init(store: ChatStore, assistantStore: AssistantStore) {
@@ -32,7 +32,8 @@ public struct ChatView: View {
                             store.selectedConversationID
                         }, set: { newId in
                             store.selectConversation(newId)
-                        })
+                        }
+                    )
                 )
                 .toolbar {
                     ToolbarItem(

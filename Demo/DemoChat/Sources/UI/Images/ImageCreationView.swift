@@ -5,23 +5,23 @@
 //  Created by Aled Samuel on 24/04/2023.
 //
 
-import SwiftUI
 import OpenAI
+import SwiftUI
 
 public struct ImageCreationView: View {
     @ObservedObject var store: ImageStore
-    
+
     @State private var prompt: String = ""
     @State private var n: Int = 1
     @State private var size = ImagesQuery.Size._1024
 
     private var sizes = ImagesQuery.Size.allCases.dropLast(2)
-    
+
     public init(store: ImageStore) {
         self.store = store
         size = sizes[0]
     }
-    
+
     public var body: some View {
         List {
             Section {
@@ -32,7 +32,7 @@ public struct ImageCreationView: View {
                         .multilineTextAlignment(.trailing)
                 }
                 HStack {
-                    Stepper("Amount: \(n)", value: $n, in: 1...10)
+                    Stepper("Amount: \(n)", value: $n, in: 1 ... 10)
                 }
                 HStack {
                     Picker("Size", selection: $size) {
@@ -45,7 +45,7 @@ public struct ImageCreationView: View {
             Section {
                 HStack {
                     actionButton
-                    .foregroundColor(.accentColor)
+                        .foregroundColor(.accentColor)
                     Spacer()
                 }
             }
@@ -67,7 +67,7 @@ public struct ImageCreationView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Create Image")
     }
-    
+
     private var actionButton: some View {
         if store.imagesQueryInProgress {
             Button("Cancel") {

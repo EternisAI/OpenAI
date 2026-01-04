@@ -1,12 +1,12 @@
 //
-//  File.swift
+//  ChatCompletionToolParam+Mock.swift
 //  OpenAI
 //
 //  Created by Oleksii Nezhyborets on 22.04.2025.
 //
 
-@testable import OpenAI
 import Foundation
+@testable import OpenAI
 
 extension ChatQuery.ChatCompletionToolParam {
     static func makeWeatherMock() -> ChatQuery.ChatCompletionToolParam {
@@ -19,14 +19,14 @@ extension ChatQuery.ChatCompletionToolParam {
                     .properties([
                         "location": .init(fields: [
                             .type(.string),
-                            .description("The city and state, e.g. San Francisco, CA")
+                            .description("The city and state, e.g. San Francisco, CA"),
                         ]),
                         "unit": .init(fields: [
                             .type(.string),
-                            .enumValues(["celsius", "fahrenheit"])
-                        ])
+                            .enumValues(["celsius", "fahrenheit"]),
+                        ]),
                     ]),
-                    .required(["location"])
+                    .required(["location"]),
                 ])
             )
         )

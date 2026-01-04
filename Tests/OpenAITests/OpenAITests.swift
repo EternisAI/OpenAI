@@ -5,95 +5,93 @@
 //  Created by Sergii Kryvoblotskyi on 18/01/2023.
 //
 
-import XCTest
 @testable import OpenAI
+import XCTest
 
 class OpenAITests: XCTestCase {
-
     private var openAI: OpenAIProtocol!
     private let urlSession = URLSessionMock()
-    
+
     override func setUp() async throws {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", timeoutInterval: 14)
-        self.openAI = OpenAI(configuration: configuration, session: self.urlSession, streamingSessionFactory: MockStreamingSessionFactory())
+        openAI = OpenAI(configuration: configuration, session: urlSession, streamingSessionFactory: MockStreamingSessionFactory())
     }
 
     func testImages() async throws {
         let query = ImagesQuery(prompt: "White cat with heterochromia sitting on the kitchen table", model: .dall_e_2, n: 1, size: ._1024)
         let imagesResult = ImagesResult(created: 100, data: [
-            .init(b64Json: nil, revisedPrompt: nil, url: "http://foo.bar")
+            .init(b64Json: nil, revisedPrompt: nil, url: "http://foo.bar"),
         ])
-        try self.stub(result: imagesResult)
+        try stub(result: imagesResult)
         let result = try await openAI.images(query: query)
         XCTAssertEqual(result, imagesResult)
     }
-    
+
     func testImagesError() async throws {
         let query = ImagesQuery(prompt: "White cat with heterochromia sitting on the kitchen table", n: 1, size: ._1024)
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.images(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testImageEdit() async throws {
         let query = ImageEditsQuery(images: [.jpeg(Data())], prompt: "White cat with heterochromia sitting on the kitchen table with a bowl of food", mask: Data(), n: 1, size: ._1024)
         let imagesResult = ImagesResult(created: 100, data: [
-            .init(b64Json: nil, revisedPrompt: nil, url: "http://foo.bar")
+            .init(b64Json: nil, revisedPrompt: nil, url: "http://foo.bar"),
         ])
-        try self.stub(result: imagesResult)
+        try stub(result: imagesResult)
         let result = try await openAI.imageEdits(query: query)
         XCTAssertEqual(result, imagesResult)
     }
-    
+
     func testImageEditError() async throws {
         let query = ImageEditsQuery(images: [.jpeg(Data())], prompt: "White cat with heterochromia sitting on the kitchen table with a bowl of food", mask: Data(), n: 1, size: ._1024)
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.imageEdits(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testImageVariation() async throws {
         let query = ImageVariationsQuery(image: Data(), n: 1, size: "1024x1024")
         let imagesResult = ImagesResult(created: 100, data: [
-            .init(b64Json: nil, revisedPrompt: nil, url: "http://foo.bar")
+            .init(b64Json: nil, revisedPrompt: nil, url: "http://foo.bar"),
         ])
-        try self.stub(result: imagesResult)
+        try stub(result: imagesResult)
         let result = try await openAI.imageVariations(query: query)
         XCTAssertEqual(result, imagesResult)
     }
-    
+
     func testImageVariationError() async throws {
         let query = ImageVariationsQuery(image: Data(), n: 1, size: "1024x1024")
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.imageVariations(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testChats() async throws {
         let query = makeChatQuery()
         let chatResult = makeChatResult()
-       try self.stub(result: chatResult)
-        
-       let result = try await openAI.chats(query: query)
-       XCTAssertEqual(result, chatResult)
+        try stub(result: chatResult)
+
+        let result = try await openAI.chats(query: query)
+        XCTAssertEqual(result, chatResult)
     }
-    
+
     func testChatQueryWithStructuredOutput() async throws {
-        
         let chatResult = ChatResult(
             id: "id-12312", created: 100, model: .gpt3_5Turbo, object: "foo", serviceTier: nil, systemFingerprint: "fing",
             choices: [],
             usage: .init(completionTokens: 200, promptTokens: 100, totalTokens: 300, promptTokensDetails: nil),
             citations: nil
         )
-        try self.stub(result: chatResult)
-        
+        try stub(result: chatResult)
+
         let query = ChatQuery(
             messages: [.system(.init(content: .textContent("Return a structured response.")))],
             model: .gpt4_o,
@@ -101,23 +99,21 @@ class OpenAITests: XCTestCase {
                 .init(name: "movie-info", schema: .derivedJsonSchema(MovieInfo.self))
             )
         )
-        
+
         let result = try await openAI.chats(query: query)
         XCTAssertEqual(result, chatResult)
     }
-    
+
     func testChatQueryWithDynamicStructuredOutput() async throws {
-        
         let chatResult = ChatResult(
             id: "id-12312", created: 100, model: .gpt3_5Turbo, object: "foo", serviceTier: nil, systemFingerprint: "fing",
             choices: [],
             usage: .init(completionTokens: 200, promptTokens: 100, totalTokens: 300, promptTokensDetails: nil),
             citations: nil
         )
-        try self.stub(result: chatResult)
-        
-        struct AnyEncodable: Encodable {
+        try stub(result: chatResult)
 
+        struct AnyEncodable: Encodable {
             private let _encode: (Encoder) throws -> Void
             public init<T: Encodable>(_ wrapped: T) {
                 _encode = wrapped.encode
@@ -127,41 +123,41 @@ class OpenAITests: XCTestCase {
                 try _encode(encoder)
             }
         }
-        
+
         let schema = [
             "type": AnyEncodable("object"),
             "properties": AnyEncodable([
                 "title": AnyEncodable([
-                    "type": "string"
+                    "type": "string",
                 ]),
                 "director": AnyEncodable([
-                    "type": "string"
+                    "type": "string",
                 ]),
                 "release": AnyEncodable([
-                    "type": "string"
+                    "type": "string",
                 ]),
                 "genres": AnyEncodable([
                     "type": AnyEncodable("array"),
                     "items": AnyEncodable([
                         "type": AnyEncodable("string"),
-                        "enum": AnyEncodable(["action", "drama", "comedy", "scifi"])
-                    ])
+                        "enum": AnyEncodable(["action", "drama", "comedy", "scifi"]),
+                    ]),
                 ]),
                 "cast": AnyEncodable([
                     "type": AnyEncodable("array"),
                     "items": AnyEncodable([
-                        "type": "string"
-                    ])
-                ])
+                        "type": "string",
+                    ]),
+                ]),
             ]),
-            "additionalProperties": AnyEncodable(false)
+            "additionalProperties": AnyEncodable(false),
         ]
         let query = ChatQuery(
             messages: [.system(.init(content: .textContent("Return a structured response.")))],
             model: .gpt4_o,
             responseFormat: .jsonSchema(.init(name: "movie-info", schema: .dynamicJsonSchema(schema)))
         )
-        
+
         let result = try await openAI.chats(query: query)
         XCTAssertEqual(result, chatResult)
     }
@@ -175,123 +171,125 @@ class OpenAITests: XCTestCase {
             model: .gpt3_5Turbo,
             toolChoice: .auto,
             tools: [
-                .makeWeatherMock()
+                .makeWeatherMock(),
             ]
         )
 
         let chatResult = makeChatResult()
-        try self.stub(result: chatResult)
-        
+        try stub(result: chatResult)
+
         let result = try await openAI.chats(query: query)
         XCTAssertEqual(result, chatResult)
     }
-    
+
     func testChatsError() async throws {
         let query = ChatQuery(messages: [
             .system(.init(content: .textContent("You are Librarian-GPT. You know everything about the books."))),
-            .user(.init(content: .string("Who wrote Harry Potter?")))
+            .user(.init(content: .string("Who wrote Harry Potter?"))),
         ], model: .gpt3_5Turbo)
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
+        stub(error: inError)
 
         let apiError: APIError = try await XCTExpectError { try await openAI.chats(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testEmbeddings() async throws {
         let query = EmbeddingsQuery(
             input: .string("The food was delicious and the waiter..."),
-            model: .textEmbeddingAda)
+            model: .textEmbeddingAda
+        )
         let embeddingsResult = EmbeddingsResult(
             data: [
                 .init(object: "id-sdasd", embedding: [0.1, 0.2, 0.3, 0.4], index: 0),
                 .init(object: "id-sdasd1", embedding: [0.4, 0.1, 0.7, 0.1], index: 1),
-                .init(object: "id-sdasd2", embedding: [0.8, 0.1, 0.2, 0.8], index: 2)
+                .init(object: "id-sdasd2", embedding: [0.8, 0.1, 0.2, 0.8], index: 2),
             ],
             model: .textEmbeddingAda,
             usage: .init(promptTokens: 10, totalTokens: 10),
-            object: "embeddings")
-        try self.stub(result: embeddingsResult)
-        
+            object: "embeddings"
+        )
+        try stub(result: embeddingsResult)
+
         let result = try await openAI.embeddings(query: query)
         XCTAssertEqual(result, embeddingsResult)
     }
-    
+
     func testEmbeddingsError() async throws {
         let query = EmbeddingsQuery(input: .string("The food was delicious and the waiter..."), model: .textEmbeddingAda)
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
+        stub(error: inError)
 
         let apiError: APIError = try await XCTExpectError { try await openAI.embeddings(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testQueryString() throws {
         let pathParameter = APIPath.chats
         let result = APIPath.models.withPath(pathParameter)
         XCTAssertEqual(result, APIPath.models + "/" + pathParameter)
     }
-    
+
     func testRetrieveModel() async throws {
         let query = ModelQuery(model: .gpt3_5Turbo)
         let modelResult = ModelResult(id: .gpt3_5Turbo, created: 999, object: "model", ownedBy: "openai")
-        try self.stub(result: modelResult)
-        
+        try stub(result: modelResult)
+
         let result = try await openAI.model(query: query)
         XCTAssertEqual(result, modelResult)
     }
-    
+
     func testRetrieveModelError() async throws {
         let query = ModelQuery(model: .gpt3_5Turbo)
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.model(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testListModels() async throws {
         let listModelsResult = ModelsResult(data: [
             .init(id: "model-id-0", created: 7777, object: "model", ownedBy: "organization-owner"),
             .init(id: "model-id-1", created: 7777, object: "model", ownedBy: "organization-owner"),
-            .init(id: "model-id-2", created: 7777, object: "model", ownedBy: "openai")
+            .init(id: "model-id-2", created: 7777, object: "model", ownedBy: "openai"),
         ], object: "list")
-        try self.stub(result: listModelsResult)
-        
+        try stub(result: listModelsResult)
+
         let result = try await openAI.models()
         XCTAssertEqual(result, listModelsResult)
     }
-    
+
     func testListModelsError() async throws {
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.models() }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testModerations() async throws {
         let query = ModerationsQuery(input: "Hello, world!")
         let moderationsResult = ModerationsResult(id: "foo", model: .moderation, results: [
             .init(categories: .init(harassment: false, harassmentThreatening: false, hate: false, hateThreatening: false, selfHarm: false, selfHarmIntent: false, selfHarmInstructions: false, sexual: false, sexualMinors: false, violence: false, violenceGraphic: false),
                   categoryScores: .init(harassment: 0.1, harassmentThreatening: 0.1, hate: 0.1, hateThreatening: 0.1, selfHarm: 0.1, selfHarmIntent: 0.1, selfHarmInstructions: 0.1, sexual: 0.1, sexualMinors: 0.1, violence: 0.1, violenceGraphic: 0.1),
-                  flagged: false)
+                  flagged: false),
         ])
-        try self.stub(result: moderationsResult)
-        
+        try stub(result: moderationsResult)
+
         let result = try await openAI.moderations(query: query)
         XCTAssertEqual(result, moderationsResult)
     }
-    
+
     func testModerationsIterable() {
         let categories = ModerationsResult.Moderation.Categories(harassment: false, harassmentThreatening: false, hate: false, hateThreatening: false, selfHarm: false, selfHarmIntent: false, selfHarmInstructions: false, sexual: false, sexualMinors: false, violence: false, violenceGraphic: false)
-        Mirror(reflecting: categories).children.enumerated().forEach { index, element in
+        for (index, element) in Mirror(reflecting: categories).children.enumerated() {
             let label = ModerationsResult.Moderation.Categories.CodingKeys.allCases[index].stringValue.replacing(try! Regex("[/-]"), with: { _ in "" })
             XCTAssertEqual(label, element.label!.lowercased())
         }
 
         let categoryScores = ModerationsResult.Moderation.CategoryScores(harassment: 0.1, harassmentThreatening: 0.1, hate: 0.1, hateThreatening: 0.1, selfHarm: 0.1, selfHarmIntent: 0.1, selfHarmInstructions: 0.1, sexual: 0.1, sexualMinors: 0.1, violence: 0.1, violenceGraphic: 0.1)
-        Mirror(reflecting: categoryScores).children.enumerated().forEach { index, element in
+        for (index, element) in Mirror(reflecting: categoryScores).children.enumerated() {
             let label = ModerationsResult.Moderation.CategoryScores.CodingKeys.allCases[index].stringValue.replacing(try! Regex("[/-]"), with: { _ in "" })
             XCTAssertEqual(label, element.label!.lowercased())
         }
@@ -300,12 +298,12 @@ class OpenAITests: XCTestCase {
     func testModerationsError() async throws {
         let query = ModerationsQuery(input: "Hello, world!")
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.moderations(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testAudioSpeechDoesNotNormalize() async throws {
         let query = AudioSpeechQuery(model: .tts_1, input: "Hello, world!", voice: .alloy, responseFormat: .mp3, speed: 2.0)
 
@@ -329,7 +327,7 @@ class OpenAITests: XCTestCase {
 
         XCTAssertEqual(query.speed, 4.0)
     }
-    
+
     func testAudioCreateSpeech() async throws {
         let query = AudioSpeechQuery(model: .tts_1, input: "Hello, world!", voice: .alloy)
         let data = Data(repeating: 11, count: 11)
@@ -341,18 +339,18 @@ class OpenAITests: XCTestCase {
     func testAudioSpeechError() async throws {
         let query = AudioSpeechQuery(model: .tts_1, input: "Hello, world!", voice: .alloy, responseFormat: .mp3, speed: 1.0)
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.audioCreateSpeech(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testAudioTranscriptions() async throws {
         let data = Data()
         let query = AudioTranscriptionQuery(file: data, fileType: .m4a, model: .whisper_1)
         let transcriptionResult = AudioTranscriptionResult(text: "Hello, world!")
-        try self.stub(result: transcriptionResult)
-        
+        try stub(result: transcriptionResult)
+
         let result = try await openAI.audioTranscriptions(query: query)
         XCTAssertEqual(result, transcriptionResult)
     }
@@ -379,7 +377,7 @@ class OpenAITests: XCTestCase {
             )]
         )
 
-        try self.stub(result: transcriptionResult)
+        try stub(result: transcriptionResult)
 
         let result = try await openAI.audioTranscriptionsVerbose(query: query)
         XCTAssertEqual(result, transcriptionResult)
@@ -389,32 +387,32 @@ class OpenAITests: XCTestCase {
         let data = Data()
         let query = AudioTranscriptionQuery(file: data, fileType: .m4a, model: .whisper_1)
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.audioTranscriptions(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testAudioTranslations() async throws {
         let data = Data()
         let query = AudioTranslationQuery(file: data, fileType: .m4a, model: .whisper_1)
         let transcriptionResult = AudioTranslationResult(text: "Hello, world!")
-        try self.stub(result: transcriptionResult)
-        
+        try stub(result: transcriptionResult)
+
         let result = try await openAI.audioTranslations(query: query)
         XCTAssertEqual(result, transcriptionResult)
     }
-    
+
     func testAudioTranslationsError() async throws {
         let data = Data()
         let query = AudioTranslationQuery(file: data, fileType: .m4a, model: .whisper_1)
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.audioTranslations(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testSimilarity_Similar() {
         let vector1 = [0.213123, 0.3214124, 0.1414124, 0.3214521251, 0.213123, 0.3214124, 0.1414124, 0.3214521251, 0.213123, 0.3214124, 0.1414124, 0.3214521251, 0.213123, 0.3214124, 0.1414124, 0.3214521251, 0.213123, 0.3214124, 0.1414124, 0.3214521251]
         let vector2 = [0.213123, 0.3214124, 0.1414124, 0.3214521251, 0.213123, 0.3214124, 0.1414124, 0.3214521251, 0.213123, 0.3214124, 0.1414124, 0.3214521251, 0.213123, 0.3214124, 0.1414124, 0.3214521251, 0.213123, 0.3214124, 0.1414124, 0.3214521251]
@@ -428,30 +426,30 @@ class OpenAITests: XCTestCase {
         let similarity = Vector.cosineSimilarity(a: vector1, b: vector2)
         XCTAssertEqual(similarity, 0.9510201910206734, accuracy: 0.000001)
     }
-    
+
     func testJSONRequestCreation() throws {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", timeoutInterval: 14)
         let completionQuery = ChatQuery(messages: [.user(.init(content: .string("how are you?")))], model: .gpt3_5Turbo_16k)
         let jsonRequest = JSONRequest<ChatResult>(body: completionQuery, url: URL(string: "http://google.com")!)
         let urlRequest = try jsonRequest.build(configuration: configuration)
-        
+
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Authorization"), "Bearer \(configuration.token!)")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Content-Type"), "application/json")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "OpenAI-Organization"), configuration.organizationIdentifier)
         XCTAssertEqual(urlRequest.timeoutInterval, configuration.timeoutInterval)
     }
-    
+
     func testMultipartRequestCreation() throws {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", timeoutInterval: 14)
         let completionQuery = AudioTranslationQuery(file: Data(), fileType: .mp3, model: .whisper_1)
         let multipartFormDataRequest = MultipartFormDataRequest<ChatResult>(body: completionQuery, url: URL(string: "http://google.com")!)
         let urlRequest = try multipartFormDataRequest.build(configuration: configuration)
-        
+
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Authorization"), "Bearer \(configuration.token!)")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "OpenAI-Organization"), configuration.organizationIdentifier)
         XCTAssertEqual(urlRequest.timeoutInterval, configuration.timeoutInterval)
     }
-    
+
     func testAssistantRequestCreationSetsHeader() throws {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", timeoutInterval: 14)
         let jsonRequest = AssistantsRequest<AssistantResult>.jsonRequest(
@@ -461,39 +459,39 @@ class OpenAITests: XCTestCase {
         let urlRequest = try jsonRequest.build(configuration: configuration)
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "OpenAI-Beta"), "assistants=v2")
     }
-    
+
     func testCustomHeadersOverrideDefault() throws {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", timeoutInterval: 14, customHeaders: ["Authorization": "auth", "Content-Type": "ctype", "OpenAI-Organization": "org"])
         let completionQuery = ChatQuery(messages: [.user(.init(content: .string("how are you?")))], model: .gpt3_5Turbo_16k)
         let jsonRequest = JSONRequest<ChatResult>(body: completionQuery, url: URL(string: "http://google.com")!)
         let urlRequest = try jsonRequest.build(configuration: configuration)
-        
+
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Authorization"), "auth")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "Content-Type"), "ctype")
         XCTAssertEqual(urlRequest.value(forHTTPHeaderField: "OpenAI-Organization"), "org")
     }
-    
+
     func testDefaultHostURLBuilt() {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", timeoutInterval: 14)
-        let openAI = OpenAI(configuration: configuration, session: self.urlSession, streamingSessionFactory: MockStreamingSessionFactory())
+        let openAI = OpenAI(configuration: configuration, session: urlSession, streamingSessionFactory: MockStreamingSessionFactory())
         let chatsURL = openAI.buildURL(path: .chats)
         XCTAssertEqual(chatsURL, URL(string: "https://api.openai.com:443/v1/chat/completions"))
     }
-    
+
     func testDefaultHostURLBuiltWithCustomBasePath() {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", basePath: "/api/v9527", timeoutInterval: 14)
-        let openAI = OpenAI(configuration: configuration, session: self.urlSession, streamingSessionFactory: MockStreamingSessionFactory())
+        let openAI = OpenAI(configuration: configuration, session: urlSession, streamingSessionFactory: MockStreamingSessionFactory())
         let chatsURL = openAI.buildURL(path: .chats)
         XCTAssertEqual(chatsURL, URL(string: "https://api.openai.com:443/api/v9527/chat/completions"))
     }
-    
+
     func testCustomURLBuiltWithPredefinedPath() {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", host: "my.host.com", timeoutInterval: 14)
-        let openAI = OpenAI(configuration: configuration, session: self.urlSession, streamingSessionFactory: MockStreamingSessionFactory())
+        let openAI = OpenAI(configuration: configuration, session: urlSession, streamingSessionFactory: MockStreamingSessionFactory())
         let chatsURL = openAI.buildURL(path: .chats)
         XCTAssertEqual(chatsURL, URL(string: "https://my.host.com:443/v1/chat/completions"))
     }
-    
+
     func testCustomURLBuiltWithCustomPath() {
         let configuration = OpenAI.Configuration(
             token: "foo",
@@ -504,7 +502,7 @@ class OpenAITests: XCTestCase {
         let openAI = OpenAI(configuration: configuration, session: URLSessionMock(), streamingSessionFactory: MockStreamingSessionFactory())
         XCTAssertEqual(openAI.buildURL(path: "foo"), URL(string: "https://bizbaz.com:443/v1/foo"))
     }
-    
+
     func testCustomURLBuiltWithCustomBasePath() {
         let configuration = OpenAI.Configuration(
             token: "foo",
@@ -514,9 +512,9 @@ class OpenAITests: XCTestCase {
             timeoutInterval: 14
         )
         let openAI = OpenAI(configuration: configuration, session: URLSessionMock(), streamingSessionFactory: MockStreamingSessionFactory())
-        XCTAssertEqual(openAI.buildURL(path: "foo"), URL(string:"https://bizbaz.com:443/openai/foo"))
+        XCTAssertEqual(openAI.buildURL(path: "foo"), URL(string: "https://bizbaz.com:443/openai/foo"))
     }
-    
+
     func testCustomURLBuiltWithCustomBasePathWithTrailingSlash() {
         let configuration = OpenAI.Configuration(
             token: "foo",
@@ -528,11 +526,11 @@ class OpenAITests: XCTestCase {
         let openAI = OpenAI(configuration: configuration, session: URLSessionMock(), streamingSessionFactory: MockStreamingSessionFactory())
         XCTAssertEqual(openAI.buildURL(path: "/foo"), URL(string: "https://bizbaz.com:443/openai/foo"))
     }
-    
+
     func testAssistantCreateQuery() async throws {
         let query = assistantsQuery()
         let expectedResult = AssistantResult.makeMock()
-        try self.stub(result: expectedResult)
+        try stub(result: expectedResult)
 
         let result = try await openAI.assistantCreate(query: query)
         XCTAssertEqual(result, expectedResult)
@@ -542,7 +540,7 @@ class OpenAITests: XCTestCase {
         let query = assistantsQuery()
 
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
+        stub(error: inError)
 
         let apiError: APIError = try await XCTExpectError { try await openAI.assistantCreate(query: query) }
         XCTAssertEqual(inError, apiError)
@@ -551,7 +549,7 @@ class OpenAITests: XCTestCase {
     func testListAssistantQuery() async throws {
         let expectedAssistant = AssistantResult.makeMock()
         let expectedResult = AssistantsResult(data: [expectedAssistant], firstId: expectedAssistant.id, lastId: expectedAssistant.id, hasMore: false)
-        try self.stub(result: expectedResult)
+        try stub(result: expectedResult)
 
         let result = try await openAI.assistants()
         XCTAssertEqual(result, expectedResult)
@@ -559,26 +557,26 @@ class OpenAITests: XCTestCase {
 
     func testListAssistantQueryError() async throws {
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
+        stub(error: inError)
 
         let apiError: APIError = try await XCTExpectError { try await openAI.assistants() }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testAssistantModifyQuery() async throws {
         let query = assistantsQuery()
         let expectedResult = AssistantResult.makeMock()
-        try self.stub(result: expectedResult)
-        
+        try stub(result: expectedResult)
+
         let result = try await openAI.assistantModify(query: query, assistantId: "asst_9876")
         XCTAssertEqual(result, expectedResult)
     }
-    
+
     func testAssistantModifyQueryError() async throws {
         let query = assistantsQuery()
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.assistantModify(query: query, assistantId: "asst_9876") }
         XCTAssertEqual(inError, apiError)
     }
@@ -586,7 +584,7 @@ class OpenAITests: XCTestCase {
     func testThreadsQuery() async throws {
         let query = ThreadsQuery(messages: [ChatQuery.ChatCompletionMessageParam(role: .user, content: "Hello, What is AI?")!])
         let expectedResult = ThreadsResult(id: "thread_1234")
-        try self.stub(result: expectedResult)
+        try stub(result: expectedResult)
 
         let result = try await openAI.threads(query: query)
         XCTAssertEqual(result, expectedResult)
@@ -596,17 +594,17 @@ class OpenAITests: XCTestCase {
         let query = ThreadsQuery(messages: [ChatQuery.ChatCompletionMessageParam(role: .user, content: "Hello, What is AI?")!])
 
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
+        stub(error: inError)
 
         let apiError: APIError = try await XCTExpectError { try await openAI.threads(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testThreadRunQuery() async throws {
         let query = ThreadRunQuery(assistantId: "asst_7654321", thread: .init(messages: [ChatQuery.ChatCompletionMessageParam(role: .user, content: "Hello, What is AI?")!]))
         let expectedResult = RunResult(id: "run_1234", threadId: "thread_1234", status: .completed, requiredAction: nil)
-        try self.stub(result: expectedResult)
-        
+        try stub(result: expectedResult)
+
         let result = try await openAI.threadRun(query: query)
         XCTAssertEqual(result, expectedResult)
     }
@@ -614,16 +612,16 @@ class OpenAITests: XCTestCase {
     func testThreadRunQueryError() async throws {
         let query = ThreadRunQuery(assistantId: "asst_7654321", thread: .init(messages: [ChatQuery.ChatCompletionMessageParam(role: .user, content: "Hello, What is AI?")!]))
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.threadRun(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testRunsQuery() async throws {
         let query = RunsQuery(assistantId: "asst_7654321")
         let expectedResult = RunResult(id: "run_1234", threadId: "thread_1234", status: .completed, requiredAction: nil)
-        try self.stub(result: expectedResult)
+        try stub(result: expectedResult)
 
         let result = try await openAI.runs(threadId: "thread_1234", query: query)
         XCTAssertEqual(result, expectedResult)
@@ -632,7 +630,7 @@ class OpenAITests: XCTestCase {
     func testRunsQueryError() async throws {
         let query = RunsQuery(assistantId: "asst_7654321")
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
+        stub(error: inError)
 
         let apiError: APIError = try await XCTExpectError { try await openAI.runs(threadId: "thread_1234", query: query) }
         XCTAssertEqual(inError, apiError)
@@ -640,7 +638,7 @@ class OpenAITests: XCTestCase {
 
     func testRunRetrieveQuery() async throws {
         let expectedResult = RunResult(id: "run_1234", threadId: "thread_1234", status: .inProgress, requiredAction: nil)
-        try self.stub(result: expectedResult)
+        try stub(result: expectedResult)
 
         let result = try await openAI.runRetrieve(threadId: "thread_1234", runId: "run_1234")
         XCTAssertEqual(result, expectedResult)
@@ -648,67 +646,67 @@ class OpenAITests: XCTestCase {
 
     func testRunRetrieveQueryError() async throws {
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
+        stub(error: inError)
 
         let apiError: APIError = try await XCTExpectError { try await openAI.runRetrieve(threadId: "thread_1234", runId: "run_1234") }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testRunRetrieveStepsQuery() async throws {
         let expectedResult = RunRetrieveStepsResult(data: [.init(id: "step_1234", stepDetails: .init(toolCalls: [.init(id: "tool_456", type: .fileSearch, codeInterpreter: nil, function: nil)]))])
-        try self.stub(result: expectedResult)
-        
+        try stub(result: expectedResult)
+
         let result = try await openAI.runRetrieveSteps(threadId: "thread_1234", runId: "run_1234")
         XCTAssertEqual(result, expectedResult)
     }
-    
+
     func testRunRetreiveStepsQueryError() async throws {
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.runRetrieveSteps(threadId: "thread_1234", runId: "run_1234") }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testRunSubmitToolOutputsQuery() async throws {
         let query = RunToolOutputsQuery(toolOutputs: [.init(toolCallId: "call_123", output: "Success")])
         let expectedResult = RunResult(id: "run_123", threadId: "thread_456", status: .inProgress, requiredAction: nil)
-        try self.stub(result: expectedResult)
-        
+        try stub(result: expectedResult)
+
         let result = try await openAI.runSubmitToolOutputs(threadId: "thread_456", runId: "run_123", query: query)
         XCTAssertEqual(result, expectedResult)
     }
-    
+
     func testRunSubmitToolOutputsQueryError() async throws {
         let query = RunToolOutputsQuery(toolOutputs: [.init(toolCallId: "call_123", output: "Success")])
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.runSubmitToolOutputs(threadId: "thread_456", runId: "run_123", query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testThreadAddMessageQuery() async throws {
         let query = MessageQuery(role: .user, content: "Hello, What is AI?", fileIds: ["file_123"])
         let expectedResult = ThreadAddMessageResult(id: "message_1234")
-        try self.stub(result: expectedResult)
-        
+        try stub(result: expectedResult)
+
         let result = try await openAI.threadsAddMessage(threadId: "thread_1234", query: query)
         XCTAssertEqual(result, expectedResult)
     }
-    
+
     func testThreadAddMessageQueryError() async throws {
         let query = MessageQuery(role: .user, content: "Hello, What is AI?", fileIds: ["file_123"])
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.threadsAddMessage(threadId: "thread_1234", query: query) }
         XCTAssertEqual(inError, apiError)
     }
 
     func testThreadsMessageQuery() async throws {
         let expectedResult = ThreadsMessagesResult(data: [ThreadsMessagesResult.ThreadsMessage(id: "thread_1234", role: ChatQuery.ChatCompletionMessageParam.Role.user, content: [ThreadsMessagesResult.ThreadsMessage.ThreadsMessageContent(type: .text, text: ThreadsMessagesResult.ThreadsMessage.ThreadsMessageContent.ThreadsMessageContentText(value: "Hello, What is AI?"), imageFile: nil)])])
-        try self.stub(result: expectedResult)
+        try stub(result: expectedResult)
 
         let result = try await openAI.threadsMessages(threadId: "thread_1234")
         XCTAssertEqual(result, expectedResult)
@@ -716,7 +714,7 @@ class OpenAITests: XCTestCase {
 
     func testThreadsMessageQueryError() async throws {
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
+        stub(error: inError)
 
         let apiError: APIError = try await XCTExpectError { try await openAI.threadsMessages(threadId: "thread_1234") }
         XCTAssertEqual(inError, apiError)
@@ -726,95 +724,93 @@ class OpenAITests: XCTestCase {
         let data = try XCTUnwrap("{\"test\":\"data\"}".data(using: .utf8))
         let query = FilesQuery(purpose: "assistant", file: data, fileName: "test.json", contentType: "application/json")
         let expectedResult = FilesResult(id: "file_1234", name: "test.json")
-        try self.stub(result: expectedResult)
-        
+        try stub(result: expectedResult)
+
         let result = try await openAI.files(query: query)
         XCTAssertEqual(result, expectedResult)
     }
-    
+
     func testFilesQueryError() async throws {
         let data = try XCTUnwrap("{\"test\":\"data\"}".data(using: .utf8))
         let query = FilesQuery(purpose: "assistant", file: data, fileName: "test.json", contentType: "application/json")
         let inError = APIError(message: "foo", type: "bar", param: "baz", code: "100")
-        self.stub(error: inError)
-        
+        stub(error: inError)
+
         let apiError: APIError = try await XCTExpectError { try await openAI.files(query: query) }
         XCTAssertEqual(inError, apiError)
     }
-    
+
     func testCustomRunsURLBuilt() {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", host: "my.host.com", timeoutInterval: 14)
-        let openAI = OpenAI(configuration: configuration, session: self.urlSession, streamingSessionFactory: MockStreamingSessionFactory())
+        let openAI = OpenAI(configuration: configuration, session: urlSession, streamingSessionFactory: MockStreamingSessionFactory())
         let completionsURL = openAI.buildRunsURL(path: APIPath.Assistants.runs.stringValue, threadId: "thread_4321")
         XCTAssertEqual(completionsURL, URL(string: "https://my.host.com:443/v1/threads/thread_4321/runs"))
     }
 
     func testCustomRunsRetrieveURLBuilt() {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", host: "my.host.com", timeoutInterval: 14)
-        let openAI = OpenAI(configuration: configuration, session: self.urlSession, streamingSessionFactory: MockStreamingSessionFactory())
+        let openAI = OpenAI(configuration: configuration, session: urlSession, streamingSessionFactory: MockStreamingSessionFactory())
         let completionsURL = openAI.buildRunRetrieveURL(path: APIPath.Assistants.runRetrieve.stringValue, threadId: "thread_4321", runId: "run_1234")
         XCTAssertEqual(completionsURL, URL(string: "https://my.host.com:443/v1/threads/thread_4321/runs/run_1234"))
     }
 
     func testCustomRunRetrieveStepsURLBuilt() {
         let configuration = OpenAI.Configuration(token: "foo", organizationIdentifier: "bar", host: "my.host.com", timeoutInterval: 14)
-        let openAI = OpenAI(configuration: configuration, session: self.urlSession, streamingSessionFactory: MockStreamingSessionFactory())
+        let openAI = OpenAI(configuration: configuration, session: urlSession, streamingSessionFactory: MockStreamingSessionFactory())
         let completionsURL = openAI.buildRunRetrieveURL(path: APIPath.Assistants.runRetrieveSteps.stringValue, threadId: "thread_4321", runId: "run_1234")
         XCTAssertEqual(completionsURL, URL(string: "https://my.host.com:443/v1/threads/thread_4321/runs/run_1234/steps"))
     }
-    
+
     @MainActor
     func testCancelRequest() async throws {
         try stub(result: makeChatResult())
-        
+
         let task = Task {
             try await openAI.chats(query: makeChatQuery())
         }
-        
+
         task.cancel()
         _ = try await task.value
         XCTAssertTrue(urlSession.dataTaskIsCancelled)
     }
-    
+
     private func assistantsQuery() -> AssistantsQuery {
         .makeMock()
     }
-    
+
     private func makeChatQuery() -> ChatQuery {
         .init(messages: [
             .system(.init(content: .textContent("You are Librarian-GPT. You know everything about the books."))),
-            .user(.init(content: .string("Who wrote Harry Potter?")))
+            .user(.init(content: .string("Who wrote Harry Potter?"))),
         ], model: .gpt3_5Turbo)
     }
-    
+
     private func makeChatResult() -> ChatResult {
         .mock
     }
 }
 
 extension OpenAITests {
-    
-    func stub(error: Error) {
+    func stub(error _: Error) {
         let error = APIError(message: "foo", type: "bar", param: "baz", code: "100")
         let task = DataTaskMock.failed(with: error)
-        self.urlSession.dataTask = task
+        urlSession.dataTask = task
     }
-    
+
     func stub(result: Codable) throws {
         let encoder = JSONEncoder()
         let data = try encoder.encode(result)
         let task = DataTaskMock.successful(with: data)
-        self.urlSession.dataTask = task
+        urlSession.dataTask = task
     }
 }
 
 extension OpenAITests {
-    
     enum TypeError: Error {
         case unexpectedResult(String)
         case typeMismatch(String)
     }
-    
+
     func XCTExpectError<ErrorType: Error>(execute: () async throws -> Sendable) async throws -> ErrorType {
         do {
             let result = try await execute()

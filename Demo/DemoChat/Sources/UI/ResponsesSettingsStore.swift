@@ -5,15 +5,15 @@
 //  Created by Oleksii Nezhyborets on 14.04.2025.
 //
 
-import SwiftUI
 import OpenAI
+import SwiftUI
 
 class ResponsesSettingsStore: ObservableObject {
-    @Published public var selectedModel: Model = .gpt4_o
-    @Published public var stream = true
-    @Published public var webSearchEnabled = true
-    @Published public var functionCallingEnabled = false
-    @Published public var mcpEnabled = false
-    
-    public let models = Array(Model.allModels(satisfying: .init(supportedEndpoints: [.responses]))).sorted(by: >)
+    @Published var selectedModel: Model = .gpt4_o
+    @Published var stream = true
+    @Published var webSearchEnabled = true
+    @Published var functionCallingEnabled = false
+    @Published var mcpEnabled = false
+
+    let models = Array(Model.allModels(satisfying: .init(supportedEndpoints: [.responses]))).sorted(by: >)
 }

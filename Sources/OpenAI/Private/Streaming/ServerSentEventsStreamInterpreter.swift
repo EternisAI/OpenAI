@@ -11,29 +11,29 @@ import Foundation
 /// 9.2.6 Interpreting an event stream
 ///
 /// - Note: This class is NOT thread safe. It is a caller's responsibility to call all the methods in a thread-safe manner.
-final class ServerSentEventsStreamInterpreter <ResultType: Codable & Sendable>: @unchecked Sendable, StreamInterpreter {
+final class ServerSentEventsStreamInterpreter<ResultType: Codable & Sendable>: @unchecked Sendable, StreamInterpreter {
     private let parser = ServerSentEventsStreamParser()
     private let streamingCompletionMarker = "[DONE]"
     private var previousChunkBuffer = ""
-    
+
     private var onEventDispatched: ((ResultType) -> Void)?
     private var onError: ((Error) -> Void)?
     private let parsingOptions: ParsingOptions
-    
+
     enum InterpeterError: Error {
         case unhandledStreamEventType(String)
     }
-    
+
     init(parsingOptions: ParsingOptions) {
         self.parsingOptions = parsingOptions
-        
+
         parser.setCallbackClosures { [weak self] event in
             self?.processEvent(event)
         } onError: { [weak self] error in
             self?.onError?(error)
         }
     }
-    
+
     /// Sets closures an instance of type. Not thread safe.
     ///
     /// - Parameters:
@@ -43,7 +43,7 @@ final class ServerSentEventsStreamInterpreter <ResultType: Codable & Sendable>: 
         self.onEventDispatched = onEventDispatched
         self.onError = onError
     }
-    
+
     /// Not thread safe
     func processData(_ data: Data) {
         let decoder = JSONDecoder()
@@ -51,22 +51,22 @@ final class ServerSentEventsStreamInterpreter <ResultType: Codable & Sendable>: 
             onError?(decoded)
             return
         }
-        
+
         parser.processData(data: data)
     }
-    
+
     private func processEvent(_ event: ServerSentEventsStreamParser.Event) {
         switch event.eventType {
         case "message":
             let jsonContent = event.decodedData
-            guard jsonContent != streamingCompletionMarker && !jsonContent.isEmpty else {
+            guard jsonContent != streamingCompletionMarker, !jsonContent.isEmpty else {
                 return
             }
             guard let jsonData = jsonContent.data(using: .utf8) else {
                 onError?(StreamingError.unknownContent)
                 return
             }
-            
+
             let decoder = JSONResponseDecoder(parsingOptions: parsingOptions)
             do {
                 let object: ResultType = try decoder.decodeResponseData(jsonData)

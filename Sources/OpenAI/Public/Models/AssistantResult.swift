@@ -1,6 +1,6 @@
 //
 //  AssistantResult.swift
-//  
+//
 //
 //  Created by Brent Whitman on 2024-01-29.
 //
@@ -28,12 +28,12 @@ public struct AssistantResult: Codable, Equatable, Sendable {
 public struct ToolResources: Codable, Equatable, Sendable {
     public let fileSearch: FileSearchResources?
     public let codeInterpreter: CodeInterpreterResources?
-    
+
     public init(fileSearch: FileSearchResources?, codeInterpreter: CodeInterpreterResources?) {
         self.fileSearch = fileSearch
         self.codeInterpreter = codeInterpreter
     }
-    
+
     enum CodingKeys: String, CodingKey {
         case fileSearch = "file_search"
         case codeInterpreter = "code_interpreter"
@@ -42,7 +42,7 @@ public struct ToolResources: Codable, Equatable, Sendable {
 
 public struct FileSearchResources: Codable, Equatable, Sendable {
     public let vectorStoreIds: [String]
-    
+
     enum CodingKeys: String, CodingKey {
         case vectorStoreIds = "vector_store_ids"
     }
@@ -50,11 +50,11 @@ public struct FileSearchResources: Codable, Equatable, Sendable {
 
 public struct CodeInterpreterResources: Codable, Equatable, Sendable {
     public let fileIds: [String]
-    
+
     public init(fileIds: [String]) {
         self.fileIds = fileIds
     }
-    
+
     enum CodingKeys: String, CodingKey {
         case fileIds = "file_ids"
     }

@@ -23,6 +23,7 @@ public struct ResponseMCPCallArgumentsDoneEvent: Codable, Hashable, Sendable {
     @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
         case response_mcpCallArguments_done = "response.mcp_call_arguments.done"
     }
+
     /// The type of the event. Always 'response.mcp_call.arguments_done'.
     ///
     /// - Remark: Generated from `#/components/schemas/ResponseMCPCallArgumentsDoneEvent/type`.
@@ -64,6 +65,7 @@ public struct ResponseMCPCallArgumentsDoneEvent: Codable, Hashable, Sendable {
         self.arguments = arguments
         self.sequenceNumber = sequenceNumber
     }
+
     public enum CodingKeys: String, CodingKey {
         case _type = "type"
         case outputIndex = "output_index"
